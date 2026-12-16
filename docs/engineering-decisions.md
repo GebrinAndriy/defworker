@@ -40,3 +40,13 @@ it is added; repositories work with either.
 ## CI fails when the schema changes without a migration
 CI runs `drizzle-kit generate` and fails if it produces a new or changed file. A schema edit that
 was never turned into a migration would otherwise only break on the next deploy.
+
+## ESLint 9, not 10
+`eslint-config-next` pulls in the React, import and accessibility plugins, and they declare support
+up to ESLint 9. ESLint 10 installs, but nothing guarantees those rules still run correctly on it.
+The repo moves to 10 when the Next.js config does.
+
+## The web app imports workspace packages as TypeScript source
+Turbopack compiles workspace packages itself, so `apps/web` needs no `transpilePackages` entry and
+`packages/core` still needs no build step. `npm run typecheck` runs `next typegen` first, so the
+typed route helpers (`LayoutProps`, `PageProps`) exist before `tsc` checks the app.
