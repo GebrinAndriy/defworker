@@ -59,3 +59,16 @@ emails have accounts. Sessions live in Postgres, not in a signed cookie: signing
 change can end a session on the server. The cookie holds a random 256-bit token; the table keeps
 only its SHA-256, so a leaked table cannot be replayed as cookies. Deleting a user deletes the
 user's sessions through the foreign key.
+
+## Sign-up waits for the email link
+A sign-up is kept in `pending_sign_ups` and no account exists until the link in the email is
+opened, so nobody can register an address they cannot read. The page answers the same way whether
+or not the email already has an account; an existing owner gets a "you already have an account"
+email instead of a link. The link works once: it is consumed with `DELETE ... RETURNING`, so two
+clicks cannot both create an account. It expires after 24 hours.
+
+## The owner account is created in one transaction
+Confirming a sign-up creates the user, the agency and the owner row in `agency_members` together.
+If any insert fails, none of them stays, so there is never a user without an agency. The agency
+address is made from its name (`Harbour & Co` becomes `harbour-and-co`); if another agency took it
+while the email was unread, a short random ending is added instead of failing the sign-up.

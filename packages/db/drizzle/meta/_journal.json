@@ -15,6 +15,13 @@
       "when": 1797464232426,
       "tag": "0001_create_users_and_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797465110872,
+      "tag": "0002_add_members_and_pending_sign_ups",
+      "breakpoints": true
     }
   ]
 }
