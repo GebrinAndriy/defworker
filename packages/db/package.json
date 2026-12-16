@@ -1,0 +1,22 @@
+{
+  "name": "@defworker/db",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/create-test-db.ts"
+  },
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
+  },
+  "dependencies": {
+    "@defworker/core": "*",
+    "drizzle-orm": "0.45.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "dotenv": "18.0.10",
+    "drizzle-kit": "0.31.11"
+  }
+}
