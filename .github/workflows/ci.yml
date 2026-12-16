@@ -24,3 +24,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Schema changes come with a migration
+        run: |
+          npm run db:generate
+          git diff --exit-code -- packages/db/drizzle
+          test -z "$(git ls-files --others --exclude-standard packages/db/drizzle)"

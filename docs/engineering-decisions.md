@@ -15,3 +15,28 @@ Each consumer (Next.js, Wrangler, Vitest) already compiles TypeScript, so the pa
 10 000 means 100%. Integers compare and sum exactly, and the value is rounded down, so a site
 with one failed check in 100 000 shows 99.99%, never 100%. Formatting to a string happens only
 at the edge.
+
+## Repositories behind interfaces in `packages/core`
+`packages/core` declares what it needs (`AgencyRepository`) and `packages/db` implements it with
+Drizzle. Domain code never imports Drizzle, so it can be tested with a fake and the storage can
+change without touching the rules. This is the Repository pattern; the interface sits with the
+code that uses it, not with the database.
+
+## A unique constraint decides, not a pre-check
+Creating an agency inserts with `ON CONFLICT DO NOTHING` and treats "no row returned" as a taken
+slug. A "check, then insert" lets two sign-ups for the same slug both pass the check; the database
+constraint is the only place that sees both at once.
+
+## Tests run on PGlite, real Postgres in WebAssembly
+Repository tests apply the same migration files that run on Neon, so a broken migration fails in
+CI. The database is migrated once per test file and cloned for every test: each test starts empty
+without paying for the migrations again. No Docker and no secrets in CI.
+
+## Each app picks its own driver
+`packages/db` exposes a driver-agnostic `Database` type. The web app on Vercel and the checker on
+Cloudflare Workers have different connection limits, so each creates its own Drizzle client when
+it is added; repositories work with either.
+
+## CI fails when the schema changes without a migration
+CI runs `drizzle-kit generate` and fails if it produces a new or changed file. A schema edit that
+was never turned into a migration would otherwise only break on the next deploy.
