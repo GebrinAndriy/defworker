@@ -50,3 +50,12 @@ The repo moves to 10 when the Next.js config does.
 Turbopack compiles workspace packages itself, so `apps/web` needs no `transpilePackages` entry and
 `packages/core` still needs no build step. `npm run typecheck` runs `next typegen` first, so the
 typed route helpers (`LayoutProps`, `PageProps`) exist before `tsc` checks the app.
+
+## Accounts: scrypt hashes and database sessions
+Passwords are hashed with scrypt from `node:crypto` (no native dependency), with a random salt
+and the cost parameters stored in each hash, so the cost can rise later without a migration.
+Sign-in runs the hasher even for an unknown email, so the response time does not reveal which
+emails have accounts. Sessions live in Postgres, not in a signed cookie: signing out or a password
+change can end a session on the server. The cookie holds a random 256-bit token; the table keeps
+only its SHA-256, so a leaked table cannot be replayed as cookies. Deleting a user deletes the
+user's sessions through the foreign key.
