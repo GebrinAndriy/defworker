@@ -3,6 +3,8 @@ import { Geist_Mono, Schibsted_Grotesk } from "next/font/google";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/public.css";
+import "./styles/landing.css";
+import "./styles/landing-art.css";
 import "./styles/dashboard.css";
 import "./styles/site-table.css";
 
