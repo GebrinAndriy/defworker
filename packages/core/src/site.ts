@@ -32,6 +32,8 @@ export interface SiteRepository {
   // Checks the client, the limit and the URL and inserts in one transaction, so two parallel adds cannot pass the limit.
   createWithinLimit(site: NewSite, limit: number): Promise<CreateSiteResult>;
   listByAgency(agencyId: string): Promise<Site[]>;
+  // Scoped by agency, so an id from another agency deletes nothing.
+  deleteInAgency(agencyId: string, siteId: string): Promise<boolean>;
 }
 
 export interface AddSiteInput {

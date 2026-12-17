@@ -114,3 +114,9 @@ login inside are refused. Whether an address is safe to fetch is a separate rule
 types only for web-standard globals such as `URL`; an ESLint rule refuses `node:*`, framework and
 database imports there, and `process`, `fetch`, `Date.now()` and `Math.random()`. Time and random
 values come in as arguments, so tests choose them.
+
+## Every Server Action checks the session again
+The dashboard only shows its forms to signed-in users, but a Server Action is a public endpoint
+that anyone can call with any form data. Each action therefore calls `requireAccount()` itself and
+takes the agency from the session, never from the form. Removing a site deletes by both site id
+and agency id, so an id from another agency removes nothing.

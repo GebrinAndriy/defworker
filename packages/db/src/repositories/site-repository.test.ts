@@ -88,4 +88,22 @@ describe("site repository", () => {
     expect((await repo.listByAgency(agencyId)).map((site) => site.url)).toEqual(["https://a.example/", "https://b.example/"]);
     expect(await repo.listByAgency(await createAgency("empty"))).toEqual([]);
   });
+
+  it("deletes a site only inside its own agency", async () => {
+    const repo = createSiteRepository(db);
+    const created = await repo.createWithinLimit(newSite("https://a.example/"), 3);
+    const siteId = created.ok ? created.site.id : "";
+
+    expect(await repo.deleteInAgency(await createAgency("other"), siteId)).toBe(false);
+    expect(await repo.deleteInAgency(agencyId, siteId)).toBe(true);
+    expect(await repo.listByAgency(agencyId)).toEqual([]);
+  });
+
+  it("frees a place under the limit after a delete", async () => {
+    const repo = createSiteRepository(db);
+    const created = await repo.createWithinLimit(newSite("https://a.example/"), 1);
+    await repo.deleteInAgency(agencyId, created.ok ? created.site.id : "");
+
+    expect(await repo.createWithinLimit(newSite("https://b.example/"), 1)).toMatchObject({ ok: true });
+  });
 });
