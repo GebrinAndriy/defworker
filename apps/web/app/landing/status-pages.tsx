@@ -30,7 +30,7 @@ export function StatusPages() {
             <div className="status__head">
               <span className="avatar avatar--ink">H</span>
               <b>Harbour &amp; Co</b>
-              <span className="mono">/status/northlane/harbour</span>
+              <span className="mono">Last 90 days</span>
             </div>
             <p className="status__ok">All sites are up</p>
             {SITES.map((row) => (
@@ -48,7 +48,7 @@ export function StatusPages() {
             ))}
             <p className="status__note">
               <b>12 December</b>
-              bakery-dublin.ie was down from 03:12 to 03:24. The host restarted the server.
+              bakery-dublin.ie was down from 03:12 to 03:24 UTC (12 minutes): it answered with an error status.
             </p>
           </div>
         </div>

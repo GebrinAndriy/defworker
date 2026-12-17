@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { statusView } from "./status-view";
 
 const now = new Date("2026-12-18T12:00:00Z");
-const site = (id: string, status: "up" | "down" | "suspected" = "up") => ({ id, name: id, url: `https://${id}.example/`, status, monitoredSince: new Date("2026-01-01T00:00:00Z") });
+const site = (id: string, status: "up" | "down" | "suspected" | "recovering" = "up") => ({ id, name: id, url: `https://${id}.example/`, status, monitoredSince: new Date("2026-01-01T00:00:00Z") });
 
 function page(overrides: Partial<StatusPageData>): StatusPageData {
   return { clientName: "Harbour & Co", sites: [site("shop")], incidents: [], ...overrides };
@@ -29,7 +29,7 @@ describe("statusView", () => {
       { siteId: "shop", startedAt: new Date("2026-12-18T11:00:00Z"), resolvedAt: null, cause: "timeout" as const },
     ];
 
-    const view = statusView(page({ incidents }), now);
+    const view = statusView(page({ sites: [site("shop", "down")], incidents }), now);
 
     expect(view.notes.map(({ day, text }) => ({ day, text }))).toEqual([
       { day: "12 December", text: "shop was down from 03:12 to 03:24 UTC (12 minutes): it answered with an error status." },
@@ -37,6 +37,15 @@ describe("statusView", () => {
     ]);
     expect(view.sites[0]?.uptime).not.toBe("100% uptime");
     expect(view.sites[0]?.days.at(-1)).toEqual({ mark: "long", label: "18 December: down for an hour or more" });
+  });
+
+  it("says a site answers again while its outage waits for a second good check", () => {
+    const incidents = [{ siteId: "shop", startedAt: new Date("2026-12-18T11:00:00Z"), resolvedAt: null, cause: "timeout" as const }];
+
+    const view = statusView(page({ sites: [site("shop", "recovering")], incidents }), now);
+
+    expect(view.headline.tone).toBe("up");
+    expect(view.notes[0]?.text).toBe("shop went down at 11:00 UTC: it did not answer within 10 seconds. It answers again and is being checked.");
   });
 
   it("measures uptime only from the day a site was added", () => {

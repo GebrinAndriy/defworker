@@ -56,13 +56,16 @@ export function statusView(data: StatusPageData, now: Date): StatusView {
     return { id: site.id, name: site.name, host: new URL(site.url).host, down: site.status === "down", uptime: uptime === null ? "No data yet" : `${formatUptime(uptime)} uptime`, days };
   });
 
-  const names = new Map(data.sites.map((site) => [site.id, site.name]));
+  const byId = new Map(data.sites.map((site) => [site.id, site]));
   const notes = data.incidents.map((incident) => {
-    const name = names.get(incident.siteId) ?? "A site";
+    const site = byId.get(incident.siteId);
+    const name = site?.name ?? "A site";
     const cause = describeCause(incident.cause);
     const text = incident.resolvedAt
       ? `${name} was down from ${timeFormat.format(incident.startedAt)} to ${timeFormat.format(incident.resolvedAt)} UTC (${formatDuration(incident.resolvedAt.getTime() - incident.startedAt.getTime())}): ${cause}.`
-      : `${name} has been down since ${timeFormat.format(incident.startedAt)} UTC: ${cause}.`;
+      : site?.status === "down"
+        ? `${name} has been down since ${timeFormat.format(incident.startedAt)} UTC: ${cause}.`
+        : `${name} went down at ${timeFormat.format(incident.startedAt)} UTC: ${cause}. It answers again and is being checked.`;
     return { key: `${incident.siteId}-${incident.startedAt.toISOString()}`, day: dayFormat.format(incident.startedAt), text };
   });
 
