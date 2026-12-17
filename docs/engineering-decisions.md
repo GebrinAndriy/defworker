@@ -281,3 +281,9 @@ The page stays a server component that loads everything; the table, its filters,
 incident timer and the site drawer are one client component, because they react to clicks without
 another round trip. Dates and causes are turned into text on the server, so the client bundle does
 not carry the formatting code.
+
+## The landing page promises only what works
+The landing page follows the design prototype section by section, but every claim matches the
+product as it is: the check interval and the free plan limit come from the same constants the app
+uses, and features that are designed but not built yet (status pages, PDF reports, PageSpeed, push
+alerts) carry a "Soon" label instead of being described as available.
