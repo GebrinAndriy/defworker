@@ -166,11 +166,30 @@ cover is skipped, not recorded as down. Going over the limit would otherwise sur
 error, which would look like an outage. With a 5-minute interval this covers about 50 sites; the
 paid plan lifts the limit when needed.
 
-The Worker talks to Neon over HTTP (`@defworker/db/neon-http`), one request per query, with no
-connection pool to keep open. Each driver has its own package entry, so the web app's `postgres`
-client never ends up in the Worker bundle.
+The Worker talks to Neon through a one-connection WebSocket pool (`@defworker/db/neon-pool`),
+opened at the start of a run and closed at the end. Neon's HTTP driver would be simpler, but it
+has no transactions, and saving a batch needs one. Each driver has its own package entry, so the
+web app's `postgres` client never ends up in the Worker bundle.
 
 Workers `fetch` cannot be told which IP to connect to, so the SSRF check alone cannot stop DNS
 rebinding there. Cloudflare closes that gap: deployed Workers refuse private, loopback and
 link-local targets, both as IP literals and as names that resolve to them. Our check still runs
 first, on every hop, so the result says why a site was refused. The Worker has no public URL.
+
+## Site status is a small state machine
+Every check moves a site through `up -> suspected -> down -> recovering -> up`. One failed check
+only makes a site suspected and brings its next check forward to a minute; a second failure opens
+an incident, dated from the first failure. Recovery mirrors it: two good checks in a row close the
+incident, dated from the first good one. One slow answer does not wake anyone up, and one lucky
+answer in the middle of an outage does not end it.
+
+`nextSiteState` in core is a pure function from (state, check result, time) to (new state, event,
+recheck soon), so every path is a plain unit test. The state is a discriminated union: each status
+carries exactly the fields it needs (`recovering` keeps the incident start and its own start), so
+an impossible combination does not compile.
+
+## The database holds the same rules
+`CHECK` constraints mirror the union: an `up` site has no failure time or cause, every other status
+has both, and only `recovering` has a recovery time. A partial unique index allows one open
+incident per site. A run saves its check results, the new statuses and incident changes in one
+transaction, so a crash leaves either all of them or none.

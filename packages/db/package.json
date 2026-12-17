@@ -5,7 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./postgres": "./src/postgres.ts",
-    "./neon-http": "./src/neon-http.ts",
+    "./neon-pool": "./src/neon-pool.ts",
     "./testing": "./src/testing/create-test-db.ts"
   },
   "scripts": {
