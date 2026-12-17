@@ -1,6 +1,6 @@
-import { CHECK_FAILURES } from "@defworker/core";
+import { CHECK_FAILURES, SITE_STATUSES } from "@defworker/core";
 import { sql } from "drizzle-orm";
-import { check, foreignKey, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { check, foreignKey, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 export const agencies = pgTable("agencies", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -73,6 +73,9 @@ export const clients = pgTable(
   (table) => [unique("clients_agency_id_id_unique").on(table.agencyId, table.id)],
 );
 
+export const checkFailure = pgEnum("check_failure", CHECK_FAILURES);
+export const siteStatus = pgEnum("site_status", SITE_STATUSES);
+
 export const sites = pgTable(
   "sites",
   {
@@ -85,10 +88,18 @@ export const sites = pgTable(
     url: text("url").notNull(),
     checkIntervalSeconds: integer("check_interval_seconds").notNull(),
     nextCheckAt: timestamp("next_check_at", { withTimezone: true }).notNull().defaultNow(),
+    status: siteStatus("status").notNull().default("up"),
+    failingSince: timestamp("failing_since", { withTimezone: true }),
+    recoveringSince: timestamp("recovering_since", { withTimezone: true }),
+    failureCause: checkFailure("failure_cause"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("sites_next_check_at_idx").on(table.nextCheckAt),
+    // The same rules as SiteState in core: each status carries exactly its own fields.
+    check("sites_failing_since_matches_status", sql`(${table.status} = 'up') = (${table.failingSince} IS NULL)`),
+    check("sites_failure_cause_matches_status", sql`(${table.status} = 'up') = (${table.failureCause} IS NULL)`),
+    check("sites_recovering_fields_match_status", sql`(${table.status} = 'recovering') = (${table.recoveringSince} IS NOT NULL)`),
     foreignKey({ name: "sites_client_fk", columns: [table.agencyId, table.clientId], foreignColumns: [clients.agencyId, clients.id] }).onDelete("cascade"),
     unique("sites_agency_id_url_unique").on(table.agencyId, table.url),
     index("sites_client_id_idx").on(table.clientId),
@@ -96,7 +107,6 @@ export const sites = pgTable(
 );
 
 export const checkOutcome = pgEnum("check_outcome", ["up", "down"]);
-export const checkFailure = pgEnum("check_failure", CHECK_FAILURES);
 
 export const checks = pgTable(
   "checks",
@@ -114,5 +124,23 @@ export const checks = pgTable(
   (table) => [
     index("checks_site_id_checked_at_idx").on(table.siteId, table.checkedAt.desc()),
     check("checks_failure_matches_outcome", sql`(${table.outcome} = 'up') = (${table.failure} IS NULL)`),
+  ],
+);
+
+export const incidents = pgTable(
+  "incidents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    siteId: uuid("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    cause: checkFailure("cause").notNull(),
+  },
+  (table) => [
+    // At most one open incident per site, whatever the code does.
+    uniqueIndex("incidents_one_open_per_site").on(table.siteId).where(sql`${table.resolvedAt} IS NULL`),
+    index("incidents_site_id_started_at_idx").on(table.siteId, table.startedAt.desc()),
   ],
 );

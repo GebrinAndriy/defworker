@@ -1,4 +1,5 @@
-import type { CheckRepository, RecordedCheck } from "./check-repository";
+import { nextSiteState } from "../incidents/site-status";
+import type { CheckedSite, CheckRepository } from "./check-repository";
 import { CheckSkippedError, SubrequestBudget, type CheckResult } from "./http-check";
 
 export interface CheckBatchOptions {
@@ -18,13 +19,15 @@ export interface CheckBatchSummary {
   up: number;
   down: number;
   skipped: number;
+  opened: number;
+  resolved: number;
 }
 
 export async function runCheckBatch({ checks, check, now }: CheckBatchDeps, { batchSize, concurrency, subrequests }: CheckBatchOptions): Promise<CheckBatchSummary> {
   const due = await checks.claimDue(now(), batchSize);
   // Claiming and recording are subrequests too.
   const budget = new SubrequestBudget(subrequests - 2);
-  const results: RecordedCheck[] = [];
+  const checked: CheckedSite[] = [];
   let skipped = 0;
   let next = 0;
 
@@ -32,7 +35,8 @@ export async function runCheckBatch({ checks, check, now }: CheckBatchDeps, { ba
     for (let site = due[next++]; site; site = due[next++]) {
       const checkedAt = now();
       try {
-        results.push({ ...(await check(site.url, budget)), siteId: site.id, checkedAt });
+        const result = await check(site.url, budget);
+        checked.push({ check: { ...result, siteId: site.id, checkedAt }, change: nextSiteState(site.state, result, checkedAt) });
       } catch (error) {
         if (!(error instanceof CheckSkippedError)) throw error;
         skipped += 1;
@@ -41,6 +45,14 @@ export async function runCheckBatch({ checks, check, now }: CheckBatchDeps, { ba
   }
 
   await Promise.all(Array.from({ length: Math.min(concurrency, due.length) }, worker));
-  await checks.record(results);
-  return { claimed: due.length, up: results.filter((result) => result.outcome === "up").length, down: results.filter((result) => result.outcome === "down").length, skipped };
+  await checks.saveBatch(checked);
+  const count = (matches: (site: CheckedSite) => boolean) => checked.filter(matches).length;
+  return {
+    claimed: due.length,
+    up: count((site) => site.check.outcome === "up"),
+    down: count((site) => site.check.outcome === "down"),
+    skipped,
+    opened: count((site) => site.change.event?.type === "opened"),
+    resolved: count((site) => site.change.event?.type === "resolved"),
+  };
 }

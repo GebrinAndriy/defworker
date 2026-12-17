@@ -21,4 +21,6 @@ export { CHECK_FAILURES, CheckSkippedError, MAX_REDIRECTS, RequestTimeoutError, 
 export { runCheckBatch } from "./checks/run-batch";
 export type { CheckBatchDeps, CheckBatchOptions, CheckBatchSummary } from "./checks/run-batch";
 export type { CheckFailure, CheckResult, HttpCheckDeps, HttpResponse } from "./checks/http-check";
-export type { CheckRepository, DueSite, RecordedCheck } from "./checks/check-repository";
+export type { CheckedSite, CheckRepository, DueSite, RecordedCheck } from "./checks/check-repository";
+export { RECHECK_SECONDS, SITE_STATUSES, nextSiteState } from "./incidents/site-status";
+export type { IncidentEvent, SiteState, SiteStatus, StatusChange } from "./incidents/site-status";
