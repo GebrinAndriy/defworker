@@ -32,3 +32,6 @@ export type { DeliveryDeps } from "./notifications/deliver";
 export { describeCause, formatDuration, formatUtcMinute, incidentEmail } from "./notifications/incident-email";
 export { NOTIFICATION_KINDS } from "./notifications/notification-repository";
 export type { NotificationKind, NotificationRepository, PendingNotification } from "./notifications/notification-repository";
+export { connectedReply, HOW_TO_CONNECT_REPLY, LINK_EXPIRED_REPLY, parseStartCommand, readTelegramInbox, TELEGRAM_LINK_TTL_MS } from "./telegram/connect-chat";
+export type { TelegramChat, TelegramChatLinker, TelegramInbox, TelegramInboxDeps, TelegramMessage, TelegramReply, TelegramUpdates } from "./telegram/connect-chat";
+export type { ConnectedChat, TelegramChatRepository } from "./telegram/telegram-chats";

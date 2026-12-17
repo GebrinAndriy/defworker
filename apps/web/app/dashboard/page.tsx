@@ -1,5 +1,5 @@
 import { FREE_PLAN_SITE_LIMIT } from "@defworker/core";
-import { createClientRepository, createMonitoringRepository, createSiteRepository } from "@defworker/db";
+import { createClientRepository, createMonitoringRepository, createSiteRepository, createTelegramChatRepository } from "@defworker/db";
 import type { Metadata } from "next";
 import { requireAccount } from "@/lib/auth/current-account";
 import { getDb } from "@/lib/db";
@@ -9,6 +9,7 @@ import { AddClientForm } from "./add-client-form";
 import { AddSiteForm } from "./add-site-form";
 import { IncidentList } from "./incident-list";
 import { SiteList } from "./site-list";
+import { TelegramChats } from "./telegram-chats";
 
 export const metadata: Metadata = { title: "Dashboard: DefWorker" };
 
@@ -17,11 +18,12 @@ export default async function DashboardPage() {
   const db = getDb();
   const monitoring = createMonitoringRepository(db);
   const now = new Date();
-  const [clients, sites, health, incidents] = await Promise.all([
+  const [clients, sites, health, incidents, telegramChats] = await Promise.all([
     createClientRepository(db).listByAgency(account.agency.id),
     createSiteRepository(db).listByAgency(account.agency.id),
     monitoring.healthByAgency(account.agency.id),
     monitoring.incidentsSince(account.agency.id, uptimeWindowStart(now)),
+    createTelegramChatRepository(db).listByAgency(account.agency.id),
   ]);
   const overviews = new Map<string, SiteOverview>(health.map((site) => [site.siteId, siteOverview(site, incidents, now)]));
   const atLimit = sites.length >= FREE_PLAN_SITE_LIMIT;
@@ -47,6 +49,11 @@ export default async function DashboardPage() {
       <section aria-labelledby="incidents-title">
         <h2 id="incidents-title">Incidents</h2>
         <IncidentList incidents={incidents} now={now} />
+      </section>
+
+      <section aria-labelledby="telegram-title">
+        <h2 id="telegram-title">Telegram alerts</h2>
+        <TelegramChats chats={telegramChats} />
       </section>
 
       <section aria-label="Add">

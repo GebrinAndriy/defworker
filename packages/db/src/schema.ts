@@ -1,6 +1,6 @@
 import { CHECK_FAILURES, NOTIFICATION_KINDS, SITE_STATUSES } from "@defworker/core";
 import { sql } from "drizzle-orm";
-import { check, foreignKey, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, check, foreignKey, index, integer, pgEnum, pgTable, primaryKey, smallint, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 export const agencies = pgTable("agencies", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -167,4 +167,41 @@ export const notifications = pgTable(
     unique("notifications_once_per_recipient").on(table.incidentId, table.kind, table.recipient),
     index("notifications_pending_idx").on(table.nextAttemptAt).where(sql`${table.sentAt} IS NULL`),
   ],
+);
+
+export const telegramLinkTokens = pgTable(
+  "telegram_link_tokens",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    agencyId: uuid("agency_id")
+      .notNull()
+      .references(() => agencies.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("telegram_link_tokens_agency_id_idx").on(table.agencyId)],
+);
+
+export const telegramChats = pgTable(
+  "telegram_chats",
+  {
+    agencyId: uuid("agency_id")
+      .notNull()
+      .references(() => agencies.id, { onDelete: "cascade" }),
+    // Group chat ids pass 2^31, but stay well inside the safe range of a JS number.
+    chatId: bigint("chat_id", { mode: "number" }).notNull(),
+    title: text("title").notNull(),
+    connectedAt: timestamp("connected_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.agencyId, table.chatId] })],
+);
+
+// One row: the next Telegram update to read. Its row lock keeps overlapping runs apart.
+export const telegramBotState = pgTable(
+  "telegram_bot_state",
+  {
+    id: smallint("id").primaryKey().default(1),
+    nextUpdateId: bigint("next_update_id", { mode: "number" }).notNull().default(0),
+  },
+  (table) => [check("telegram_bot_state_single_row", sql`${table.id} = 1`)],
 );
