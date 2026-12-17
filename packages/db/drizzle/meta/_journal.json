@@ -57,6 +57,13 @@
       "when": 1797474321230,
       "tag": "0007_add_telegram_chats",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797475743236,
+      "tag": "0008_add_notification_channel",
+      "breakpoints": true
     }
   ]
 }

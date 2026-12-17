@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { formatDuration, incidentEmail } from "./incident-email";
 
 const startedAt = new Date("2026-12-17T01:17:36Z");
-const base = { id: "n1", recipient: "owner@northlane.studio", siteName: "Main shop", siteUrl: "https://shop.northlane.studio/", startedAt, cause: "timeout" as const };
+const base = { id: "n1", channel: "email" as const, recipient: "owner@northlane.studio", siteName: "Main shop", siteUrl: "https://shop.northlane.studio/", startedAt, cause: "timeout" as const };
 
 describe("incidentEmail", () => {
   it("says what is down, since when and why", () => {
