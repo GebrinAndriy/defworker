@@ -4,7 +4,12 @@
     "composite": true,
     "noEmit": false,
     "emitDeclarationOnly": true,
-    "outDir": "../../node_modules/.cache/tsc/core"
+    "outDir": "../../node_modules/.cache/tsc/core",
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ]
 }

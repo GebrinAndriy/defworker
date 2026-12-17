@@ -92,3 +92,25 @@ token's hash. Signing out deletes the row, so a copied cookie stops working at o
 page calls `requireAccount()`, which checks the session in the database; there is no Proxy check,
 because a cookie that only looks present proves nothing. Server Actions already refuse requests
 from other origins, which covers CSRF for the forms.
+
+## Sites belong to a client, and the database checks the agency
+An agency has clients, and every site belongs to one client. A site stores its agency too, and its
+foreign key points at `(agency_id, id)` in `clients`, so the database itself refuses a site that
+uses another agency's client. Code checks this as well; the key catches any path that forgets.
+
+## The site limit is checked under a lock
+The free plan allows 3 sites. Counting and then inserting is not enough: two requests at once would
+both count 2 and both insert. Adding a site locks the agency's row (`SELECT ... FOR UPDATE`) first,
+so a second add for the same agency waits until the first commits and then counts again.
+
+## Site URLs are normalized before they are stored
+`northlane.studio`, `https://Northlane.Studio/` and `https://northlane.studio/#top` are the same
+site, so URLs get a scheme, a lower-case host and no fragment before they are saved; the unique key
+on `(agency_id, url)` then catches duplicates. Only http and https are allowed, and URLs with a
+login inside are refused. Whether an address is safe to fetch is a separate rule (the SSRF guard).
+
+## ESLint keeps the core package pure
+`packages/core` runs in Node and in Cloudflare Workers, and is tested without mocks. It gets Node's
+types only for web-standard globals such as `URL`; an ESLint rule refuses `node:*`, framework and
+database imports there, and `process`, `fetch`, `Date.now()` and `Math.random()`. Time and random
+values come in as arguments, so tests choose them.
