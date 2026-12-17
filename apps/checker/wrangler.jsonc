@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "defworker-checker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "triggers": { "crons": ["* * * * *"] },
+  // Runs on cron only, so it gets no public URL.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}
