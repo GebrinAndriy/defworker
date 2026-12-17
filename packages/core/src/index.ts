@@ -10,6 +10,8 @@ export type { ConfirmSignUpResult, OwnerAccountRepository, PendingSignUp, Pendin
 export { EmailTakenError, normalizeEmail } from "./auth/user";
 export type { PasswordHasher, UserCredentials, UserRepository } from "./auth/user";
 export { FULL_UPTIME_BP, formatUptime, uptimeBasisPoints } from "./uptime";
+export type { Outage } from "./uptime";
+export type { IncidentRecord, LastCheck, MonitoringRepository, SiteHealth } from "./monitoring";
 export { DEFAULT_CHECK_INTERVAL_SECONDS, FREE_PLAN_SITE_LIMIT, MAX_NAME_LENGTH, addSite } from "./site";
 export type { AddSiteInput, AddSiteResult, Client, ClientRepository, CreateSiteResult, NewSite, Site, SiteRepository } from "./site";
 export { MAX_SITE_URL_LENGTH, normalizeSiteUrl } from "./site-url";
@@ -27,6 +29,6 @@ export type { IncidentEvent, SiteState, SiteStatus, StatusChange } from "./incid
 export type { EmailMessage } from "./notifications/email-message";
 export { deliverNotifications } from "./notifications/deliver";
 export type { DeliveryDeps } from "./notifications/deliver";
-export { describeCause, formatDuration, incidentEmail } from "./notifications/incident-email";
+export { describeCause, formatDuration, formatUtcMinute, incidentEmail } from "./notifications/incident-email";
 export { NOTIFICATION_KINDS } from "./notifications/notification-repository";
 export type { NotificationKind, NotificationRepository, PendingNotification } from "./notifications/notification-repository";

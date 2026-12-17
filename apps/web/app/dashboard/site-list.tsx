@@ -1,7 +1,8 @@
 import type { Client, Site } from "@defworker/core";
+import type { SiteOverview } from "@/lib/monitoring/site-overview";
 import { removeSiteAction } from "./site-actions";
 
-export function SiteList({ clients, sites }: { clients: Client[]; sites: Site[] }) {
+export function SiteList({ clients, sites, overviews }: { clients: Client[]; sites: Site[]; overviews: ReadonlyMap<string, SiteOverview> }) {
   if (clients.length === 0) return <p>Add your first client, then the sites you look after for them.</p>;
 
   return (
@@ -15,17 +16,26 @@ export function SiteList({ clients, sites }: { clients: Client[]; sites: Site[] 
               <p>No sites yet.</p>
             ) : (
               <ul>
-                {clientSites.map((site) => (
-                  <li key={site.id}>
-                    <strong>{site.name}</strong> <span>{site.url}</span>
-                    <form action={removeSiteAction}>
-                      <input type="hidden" name="siteId" value={site.id} />
-                      <button type="submit" aria-label={`Remove ${site.name}`}>
-                        Remove
-                      </button>
-                    </form>
-                  </li>
-                ))}
+                {clientSites.map((site) => {
+                  const overview = overviews.get(site.id);
+                  return (
+                    <li key={site.id}>
+                      <strong>{site.name}</strong> <span>{site.url}</span>
+                      {overview ? (
+                        <p>
+                          <span data-status={overview.status}>{overview.statusLabel}</span> · <span>{overview.lastCheck}</span>
+                          {overview.uptime ? <span> · {overview.uptime} uptime, 30 days</span> : null}
+                        </p>
+                      ) : null}
+                      <form action={removeSiteAction}>
+                        <input type="hidden" name="siteId" value={site.id} />
+                        <button type="submit" aria-label={`Remove ${site.name}`}>
+                          Remove
+                        </button>
+                      </form>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </li>

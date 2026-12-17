@@ -1,30 +1,44 @@
 import { describe, expect, it } from "vitest";
 import { FULL_UPTIME_BP, formatUptime, uptimeBasisPoints } from "./uptime";
 
-const checks = (passed: number, failed: number) => [
-  ...Array.from({ length: passed }, () => ({ outcome: "up" as const })),
-  ...Array.from({ length: failed }, () => ({ outcome: "down" as const })),
-];
+const from = new Date("2026-12-01T00:00:00Z");
+const day = 24 * 60 * 60_000;
+const to = new Date(from.getTime() + day);
+const at = (minutes: number) => new Date(from.getTime() + minutes * 60_000);
 
 describe("uptimeBasisPoints", () => {
-  it("has no uptime before the first check", () => {
-    expect(uptimeBasisPoints([])).toBeNull();
+  it("has no uptime for an empty window", () => {
+    expect(uptimeBasisPoints([], from, from)).toBeNull();
   });
 
-  it("is full when every check passed", () => {
-    expect(uptimeBasisPoints(checks(1440, 0))).toBe(FULL_UPTIME_BP);
+  it("is full without outages", () => {
+    expect(uptimeBasisPoints([], from, to)).toBe(FULL_UPTIME_BP);
   });
 
-  it("is zero when every check failed", () => {
-    expect(uptimeBasisPoints(checks(0, 5))).toBe(0);
+  it("takes off the time a site was down", () => {
+    expect(uptimeBasisPoints([{ startedAt: at(60), resolvedAt: at(60 + 144) }], from, to)).toBe(9000);
   });
 
-  it("counts one failed minute in a day", () => {
-    expect(uptimeBasisPoints(checks(1439, 1))).toBe(9993);
+  it("counts an open outage up to the end of the window", () => {
+    expect(uptimeBasisPoints([{ startedAt: at(720), resolvedAt: null }], from, to)).toBe(5000);
   });
 
-  it("never rounds a single failure up to full uptime", () => {
-    expect(uptimeBasisPoints(checks(99_999, 1))).toBe(9999);
+  it("counts only the part of an outage inside the window", () => {
+    const outage = { startedAt: new Date(from.getTime() - day), resolvedAt: at(144) };
+
+    expect(uptimeBasisPoints([outage], from, to)).toBe(9000);
+  });
+
+  it("ignores outages outside the window", () => {
+    expect(uptimeBasisPoints([{ startedAt: new Date(from.getTime() - 2 * day), resolvedAt: new Date(from.getTime() - day) }], from, to)).toBe(FULL_UPTIME_BP);
+  });
+
+  it("never rounds one minute of downtime in a day up to full uptime", () => {
+    expect(uptimeBasisPoints([{ startedAt: at(0), resolvedAt: at(1) }], from, to)).toBe(9993);
+  });
+
+  it("is zero when the site was down the whole time", () => {
+    expect(uptimeBasisPoints([{ startedAt: at(-5), resolvedAt: null }], from, to)).toBe(0);
   });
 });
 

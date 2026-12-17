@@ -2,6 +2,7 @@ export type { Database } from "./database";
 export { createAccountRepository } from "./repositories/account-repository";
 export { createAgencyRepository } from "./repositories/agency-repository";
 export { createCheckRepository } from "./repositories/check-repository";
+export { createMonitoringRepository } from "./repositories/monitoring-repository";
 export { createNotificationRepository } from "./repositories/notification-repository";
 export { createClientRepository } from "./repositories/client-repository";
 export { createOwnerAccountRepository } from "./repositories/owner-account-repository";
