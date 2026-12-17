@@ -249,3 +249,9 @@ The new `channel` column keeps a database default of `email`. The migration runs
 Worker is deployed, and the Worker still running then inserts rows without a channel; without the
 default, its first incident would fail the whole check transaction. New code always sets the
 channel itself.
+
+## The web app runs next to the database
+Neon is in AWS `eu-central-1` (Frankfurt), so `apps/web/vercel.json` pins Vercel functions to
+`fra1`. A dashboard load makes several queries in a row, and each one crossing the Atlantic from
+the default `iad1` would add about 90 ms. The web app connects through Neon's pooled endpoint
+(PgBouncer), so many short-lived function instances do not run out of Postgres connections.
