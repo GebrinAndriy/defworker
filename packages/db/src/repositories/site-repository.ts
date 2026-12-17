@@ -41,5 +41,13 @@ export function createSiteRepository(db: Database): SiteRepository {
     async listByAgency(agencyId) {
       return db.select(columns).from(sites).where(eq(sites.agencyId, agencyId)).orderBy(asc(sites.name));
     },
+
+    async deleteInAgency(agencyId, siteId) {
+      const deleted = await db
+        .delete(sites)
+        .where(and(eq(sites.id, siteId), eq(sites.agencyId, agencyId)))
+        .returning({ id: sites.id });
+      return deleted.length > 0;
+    },
   };
 }
