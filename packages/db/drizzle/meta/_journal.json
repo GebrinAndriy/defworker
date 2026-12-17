@@ -71,6 +71,13 @@
       "when": 1797547391952,
       "tag": "0009_add_demo_agency",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797551205869,
+      "tag": "0010_add_client_status_slug",
+      "breakpoints": true
     }
   ]
 }

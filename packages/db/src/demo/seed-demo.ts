@@ -15,7 +15,7 @@ export async function seedDemo(db: Database, now: Date): Promise<"created" | "ex
     await tx.insert(agencyMembers).values({ agencyId: agency.id, userId: user.id, role: "owner" });
 
     for (const demoClient of DEMO_CLIENTS) {
-      const [client] = await tx.insert(clients).values({ agencyId: agency.id, name: demoClient.name }).returning({ id: clients.id });
+      const [client] = await tx.insert(clients).values({ agencyId: agency.id, name: demoClient.name, statusSlug: demoClient.statusSlug }).returning({ id: clients.id });
       if (!client) throw new Error("Could not create a demo client");
 
       for (const demoSite of demoClient.sites) {

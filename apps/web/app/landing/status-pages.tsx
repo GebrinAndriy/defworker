@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const SITES = [
   { site: "harbourandco.ie", uptime: "100%", dips: [] as number[] },
   { site: "bakery-dublin.ie", uptime: "99.97%", dips: [61] },
@@ -12,22 +14,23 @@ export function StatusPages() {
     <section className="section" id="status" aria-labelledby="status-title">
       <div className="wrap split split--art">
         <div className="stack">
-          <h2 id="status-title">
-            Status pages for every client website <span className="soon">Soon</span>
-          </h2>
-          <p className="lead">Give each client a page on their own address that shows the last 90 days. When their site goes down, the page says so before their customers call.</p>
+          <h2 id="status-title">Status pages for every client website</h2>
+          <p className="lead">Give each client a public page that shows the last 90 days. When their site goes down, the page says so before their customers call.</p>
           <ul className="ticks">
-            <li>Their logo and colours, no DefWorker name</li>
+            <li>One link per client, on with one click</li>
             <li>90 days of history, one bar a day</li>
-            <li>Incidents written in plain words</li>
+            <li>Outages written in plain words</li>
           </ul>
+          <Link className="link" href="/status/demo/harbour-and-co">
+            See a live status page →
+          </Link>
         </div>
         <div className="art-ground">
           <div className="status" aria-hidden="true">
             <div className="status__head">
               <span className="avatar avatar--ink">H</span>
               <b>Harbour &amp; Co</b>
-              <span className="mono">status.harbourandco.ie</span>
+              <span className="mono">/status/northlane/harbour</span>
             </div>
             <p className="status__ok">All sites are up</p>
             {SITES.map((row) => (

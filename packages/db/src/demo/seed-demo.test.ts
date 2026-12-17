@@ -4,6 +4,7 @@ import type { Database } from "../database";
 import { agencies, incidents, sites } from "../schema";
 import { createTestDb } from "../testing/create-test-db";
 import { createAccountRepository } from "../repositories/account-repository";
+import { createStatusPageRepository } from "../repositories/status-page-repository";
 import { DEMO_CLIENTS, demoSitesCreatedAt } from "./demo-data";
 import { seedDemo } from "./seed-demo";
 
@@ -28,6 +29,7 @@ describe("seedDemo", () => {
     expect(userId).not.toBeNull();
     expect((await createAccountRepository(db).findByUserId(userId!))?.agency).toMatchObject({ name: "Brightline Studio", isDemo: true });
     expect(await db.select({ url: sites.url }).from(sites)).toHaveLength(3);
+    expect(await createStatusPageRepository(db).find("demo", "harbour-and-co", now)).toMatchObject({ clientName: "Harbour & Co" });
   });
 
   it("changes nothing the second time", async () => {

@@ -10,5 +10,6 @@ export { createOwnerAccountRepository } from "./repositories/owner-account-repos
 export { createPendingSignUpRepository } from "./repositories/pending-sign-up-repository";
 export { createSessionRepository } from "./repositories/session-repository";
 export { createSiteRepository } from "./repositories/site-repository";
+export { createStatusPageRepository } from "./repositories/status-page-repository";
 export { createUserRepository } from "./repositories/user-repository";
 export * as schema from "./schema";

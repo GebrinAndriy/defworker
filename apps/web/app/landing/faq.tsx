@@ -6,7 +6,7 @@ const MINUTES = DEFAULT_CHECK_INTERVAL_SECONDS / 60;
 const QUESTIONS = [
   { q: "How often is a site checked?", a: `Every ${MINUTES} minutes. A failed check is repeated a minute later, and you get an alert only if that one fails too.` },
   { q: "What does the free plan include?", a: `${FREE_PLAN_SITE_LIMIT} sites with uptime checks, response times, 30 days of incident history, and alerts by email and Telegram.` },
-  { q: "Will my clients see the DefWorker name?", a: "Clients do not see DefWorker at all today. Status pages and reports with your agency's logo are the next things we are building." },
+  { q: "Will my clients see the DefWorker name?", a: "Only as a small line at the bottom of their status page. Status pages and reports with your agency's own logo are the next things we are building." },
   { q: "Do I need to install anything on the site?", a: "No. DefWorker checks the public address, so any host and any platform work." },
   { q: "Where do alerts arrive?", a: "By email to everyone in your agency, and in any Telegram chat or group you connect from the dashboard." },
   { q: "Can I stop at any time?", a: "Yes. Remove a site and its checks stop." },

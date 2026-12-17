@@ -9,6 +9,8 @@ export interface Client {
   id: string;
   agencyId: string;
   name: string;
+  // Set while the client's public status page is on.
+  statusSlug: string | null;
 }
 
 export interface Site {
@@ -25,8 +27,9 @@ export type NewSite = Omit<Site, "id">;
 export type CreateSiteResult = { ok: true; site: Site } | { ok: false; reason: "limit_reached" | "client_not_found" | "url_taken" };
 
 export interface ClientRepository {
-  create(client: Omit<Client, "id">): Promise<Client>;
+  create(client: Omit<Client, "id" | "statusSlug">): Promise<Client>;
   listByAgency(agencyId: string): Promise<Client[]>;
+  setStatusSlug(agencyId: string, clientId: string, slug: string | null): Promise<"ok" | "not_found" | "taken">;
 }
 
 export interface SiteRepository {

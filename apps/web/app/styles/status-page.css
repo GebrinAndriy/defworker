@@ -1,0 +1,34 @@
+.status-page { display: grid; gap: 20px; width: min(760px, 100% - 32px); margin: 0 auto; padding: 56px 0 40px; }
+.status-page__head { display: flex; align-items: center; gap: 12px; }
+.status-page__head .avatar { width: 40px; height: 40px; border-radius: 10px; font-size: 16px; }
+.status-page__head h1 { font-size: 28px; letter-spacing: -0.02em; }
+.status-page__headline { padding: 14px 18px; border-radius: var(--r); font-size: 16px; font-weight: 600; }
+.status-page__headline--up { background: var(--up-soft); color: var(--up-ink); }
+.status-page__headline--down { background: var(--down-soft); color: var(--down-ink); }
+.status-page__empty { color: var(--ink-2); }
+.status-page__sites { display: grid; padding: 4px 20px; border-radius: var(--r-lg); background: var(--panel); box-shadow: var(--shadow-card); list-style: none; }
+.status-page__sites > li { display: grid; gap: 8px; padding: 18px 0; }
+.status-page__sites > li + li { border-top: 1px solid var(--line); }
+.status-page__site { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.status-page__site > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.status-page__site b { font-weight: 600; }
+.status-page__site small { overflow: hidden; color: var(--ink-3); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.status-page__state { color: var(--ink-2); font-size: 13px; white-space: nowrap; }
+.status-page__state.is-down { color: var(--down-ink); font-weight: 600; }
+.status-page__days { display: flex; gap: 2px; height: 32px; padding: 0; list-style: none; }
+.day { flex: 1; border-radius: 2px; background: var(--up); }
+.day--none { background: var(--sunk); }
+.day--short { background: var(--slow); }
+.day--long { background: var(--down); }
+.status-page__scale { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; }
+.status-page__notes { display: grid; gap: 12px; }
+.status-page__notes h2 { font-size: 18px; }
+.status-page__notes ul { display: grid; gap: 14px; padding: 0; list-style: none; }
+.status-page__notes li { display: grid; gap: 2px; color: var(--ink-2); }
+.status-page__notes li b { color: var(--ink); font-weight: 600; }
+.status-page__notes p { color: var(--ink-2); }
+.status-page__foot { display: flex; align-items: center; justify-content: center; gap: 8px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
+
+@media (max-width: 560px) {
+  .status-page__days { gap: 1px; }
+}
