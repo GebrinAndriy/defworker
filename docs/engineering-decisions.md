@@ -237,3 +237,15 @@ The update cursor lives in a one-row table. A run holds that row with `FOR UPDAT
 while it reads updates and links chats, so two overlapping runs never handle the same update, and
 a failed run moves neither the cursor nor the token: the next run tries the same update again.
 Replies go out after the commit, so nobody is told a chat is connected when it is not.
+
+## Telegram alerts share the email outbox
+A notification row now has a channel, `email` or `telegram`, and the recipient is an address or a
+chat id. The incident transaction queues one row per agency member and one per connected chat; the
+same claim, lease, retry and at-least-once rules apply to both. A run claims only the channels it
+has a secret for, so if the bot token is missing, Telegram rows wait in the queue instead of using
+up their attempts. Five alerts per run share the subrequest budget across both channels.
+
+The new `channel` column keeps a database default of `email`. The migration runs before the new
+Worker is deployed, and the Worker still running then inserts rows without a channel; without the
+default, its first incident would fail the whole check transaction. New code always sets the
+channel itself.

@@ -1,4 +1,4 @@
-import { CHECK_FAILURES, NOTIFICATION_KINDS, SITE_STATUSES } from "@defworker/core";
+import { CHECK_FAILURES, NOTIFICATION_CHANNELS, NOTIFICATION_KINDS, SITE_STATUSES } from "@defworker/core";
 import { sql } from "drizzle-orm";
 import { bigint, check, foreignKey, index, integer, pgEnum, pgTable, primaryKey, smallint, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
@@ -146,6 +146,7 @@ export const incidents = pgTable(
 );
 
 export const notificationKind = pgEnum("notification_kind", NOTIFICATION_KINDS);
+export const notificationChannel = pgEnum("notification_channel", NOTIFICATION_CHANNELS);
 
 // An outbox: rows are written in the same transaction as the incident and sent afterwards.
 export const notifications = pgTable(
@@ -156,6 +157,8 @@ export const notifications = pgTable(
       .notNull()
       .references(() => incidents.id, { onDelete: "cascade" }),
     kind: notificationKind("kind").notNull(),
+    // The default keeps a Worker deployed before channels existed working until it is replaced.
+    channel: notificationChannel("channel").notNull().default("email"),
     recipient: text("recipient").notNull(),
     attempts: integer("attempts").notNull().default(0),
     nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
@@ -164,7 +167,7 @@ export const notifications = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    unique("notifications_once_per_recipient").on(table.incidentId, table.kind, table.recipient),
+    unique("notifications_once_per_recipient").on(table.incidentId, table.kind, table.channel, table.recipient),
     index("notifications_pending_idx").on(table.nextAttemptAt).where(sql`${table.sentAt} IS NULL`),
   ],
 );

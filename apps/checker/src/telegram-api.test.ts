@@ -52,4 +52,19 @@ describe("telegram api", () => {
 
     expect(await sha256Hex(token)).toBe(createHash("sha256").update(token).digest("hex"));
   });
+
+  it("sends a message without link previews", async () => {
+    const { fetchImpl, calls } = fakeFetch({ ok: true, result: {} });
+
+    await createTelegramApi(fetchImpl, "123:secret", 4).sendMessage(-1002233445566, "🔴 Main shop is down");
+
+    expect(calls[0]?.body).toEqual({ chat_id: -1002233445566, text: "🔴 Main shop is down", link_preview_options: { is_disabled: true } });
+  });
+
+  it("refuses a chat id that is not a whole number", async () => {
+    const { fetchImpl, calls } = fakeFetch({ ok: true, result: {} });
+
+    await expect(createTelegramApi(fetchImpl, "123:secret", 4).sendMessage(Number("abc"), "hi")).rejects.toThrow("not a whole number");
+    expect(calls).toEqual([]);
+  });
 });

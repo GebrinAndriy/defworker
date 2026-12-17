@@ -28,10 +28,11 @@ export { RECHECK_SECONDS, SITE_STATUSES, nextSiteState } from "./incidents/site-
 export type { IncidentEvent, SiteState, SiteStatus, StatusChange } from "./incidents/site-status";
 export type { EmailMessage } from "./notifications/email-message";
 export { deliverNotifications } from "./notifications/deliver";
-export type { DeliveryDeps } from "./notifications/deliver";
+export type { DeliveryDeps, Senders } from "./notifications/deliver";
+export { incidentTelegramText } from "./notifications/incident-telegram";
 export { describeCause, formatDuration, formatUtcMinute, incidentEmail } from "./notifications/incident-email";
-export { NOTIFICATION_KINDS } from "./notifications/notification-repository";
-export type { NotificationKind, NotificationRepository, PendingNotification } from "./notifications/notification-repository";
+export { NOTIFICATION_CHANNELS, NOTIFICATION_KINDS } from "./notifications/notification-repository";
+export type { NotificationChannel, NotificationKind, NotificationRepository, PendingNotification } from "./notifications/notification-repository";
 export { connectedReply, HOW_TO_CONNECT_REPLY, LINK_EXPIRED_REPLY, parseStartCommand, readTelegramInbox, TELEGRAM_LINK_TTL_MS } from "./telegram/connect-chat";
 export type { TelegramChat, TelegramChatLinker, TelegramInbox, TelegramInboxDeps, TelegramMessage, TelegramReply, TelegramUpdates } from "./telegram/connect-chat";
 export type { ConnectedChat, TelegramChatRepository } from "./telegram/telegram-chats";

@@ -1,24 +1,28 @@
 import { RECHECK_SECONDS, type CheckRepository, type NotificationKind } from "@defworker/core";
 import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import type { Database } from "../database";
-import { agencyMembers, checks, incidents, notifications, sites, users } from "../schema";
+import { agencyMembers, checks, incidents, notifications, sites, telegramChats, users } from "../schema";
 import { fromSiteState, toSiteState } from "./site-state-columns";
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
-// Everyone in the site's agency hears about its incidents.
+// Everyone in the site's agency gets an email, and every Telegram chat the agency connected gets a message.
 async function queueNotifications(tx: Transaction, siteId: string, incidentId: string, kind: NotificationKind) {
-  const members = await tx
-    .select({ email: users.email })
-    .from(sites)
-    .innerJoin(agencyMembers, eq(agencyMembers.agencyId, sites.agencyId))
-    .innerJoin(users, eq(users.id, agencyMembers.userId))
-    .where(eq(sites.id, siteId));
-  if (members.length === 0) return;
-  await tx
-    .insert(notifications)
-    .values(members.map(({ email }) => ({ incidentId, kind, recipient: email })))
-    .onConflictDoNothing();
+  const [members, chats] = await Promise.all([
+    tx
+      .select({ email: users.email })
+      .from(sites)
+      .innerJoin(agencyMembers, eq(agencyMembers.agencyId, sites.agencyId))
+      .innerJoin(users, eq(users.id, agencyMembers.userId))
+      .where(eq(sites.id, siteId)),
+    tx.select({ chatId: telegramChats.chatId }).from(sites).innerJoin(telegramChats, eq(telegramChats.agencyId, sites.agencyId)).where(eq(sites.id, siteId)),
+  ]);
+  const rows = [
+    ...members.map(({ email }) => ({ incidentId, kind, channel: "email" as const, recipient: email })),
+    ...chats.map(({ chatId }) => ({ incidentId, kind, channel: "telegram" as const, recipient: String(chatId) })),
+  ];
+  if (rows.length === 0) return;
+  await tx.insert(notifications).values(rows).onConflictDoNothing();
 }
 
 export function createCheckRepository(db: Database): CheckRepository {

@@ -8,11 +8,12 @@ const LEASE_MS = 10 * 60_000;
 
 export function createNotificationRepository(db: Database): NotificationRepository {
   return {
-    async claimPending(now, limit) {
+    async claimPending(now, limit, channels) {
+      if (channels.length === 0) return [];
       const due = db
         .select({ id: notifications.id })
         .from(notifications)
-        .where(and(isNull(notifications.sentAt), lte(notifications.nextAttemptAt, now), lt(notifications.attempts, MAX_ATTEMPTS)))
+        .where(and(isNull(notifications.sentAt), inArray(notifications.channel, [...channels]), lte(notifications.nextAttemptAt, now), lt(notifications.attempts, MAX_ATTEMPTS)))
         .orderBy(asc(notifications.createdAt))
         .limit(limit)
         .for("update", { skipLocked: true });
@@ -29,6 +30,7 @@ export function createNotificationRepository(db: Database): NotificationReposito
         .select({
           id: notifications.id,
           kind: notifications.kind,
+          channel: notifications.channel,
           recipient: notifications.recipient,
           siteName: sites.name,
           siteUrl: sites.url,

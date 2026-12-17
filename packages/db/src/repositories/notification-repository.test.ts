@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Database } from "../database";
 import { agencies, clients, incidents, notifications, sites } from "../schema";
@@ -13,7 +14,7 @@ describe("notification repository", () => {
   let incidentId: string;
 
   async function queue(recipient: string, overrides: Partial<typeof notifications.$inferInsert> = {}) {
-    const [row] = await db.insert(notifications).values({ incidentId, kind: "incident_opened", recipient, nextAttemptAt: now, ...overrides }).returning({ id: notifications.id });
+    const [row] = await db.insert(notifications).values({ incidentId, kind: "incident_opened", channel: "email", recipient, nextAttemptAt: now, ...overrides }).returning({ id: notifications.id });
     return row!.id;
   }
 
@@ -36,8 +37,8 @@ describe("notification repository", () => {
   it("claims a pending email with what the message needs", async () => {
     const id = await queue("owner@northlane.studio");
 
-    expect(await createNotificationRepository(db).claimPending(now, 10)).toEqual([
-      { id, kind: "incident_opened", recipient: "owner@northlane.studio", siteName: "Main shop", siteUrl: "https://shop.northlane.studio/", startedAt: minutesFromNow(-5), cause: "timeout" },
+    expect(await createNotificationRepository(db).claimPending(now, 10, ["email", "telegram"])).toEqual([
+      { id, kind: "incident_opened", channel: "email", recipient: "owner@northlane.studio", siteName: "Main shop", siteUrl: "https://shop.northlane.studio/", startedAt: minutesFromNow(-5), cause: "timeout" },
     ]);
   });
 
@@ -45,44 +46,55 @@ describe("notification repository", () => {
     const repo = createNotificationRepository(db);
     await queue("owner@northlane.studio");
 
-    expect(await repo.claimPending(now, 10)).toHaveLength(1);
-    expect(await repo.claimPending(minutesFromNow(5), 10)).toEqual([]);
-    expect(await repo.claimPending(minutesFromNow(11), 10)).toHaveLength(1);
+    expect(await repo.claimPending(now, 10, ["email", "telegram"])).toHaveLength(1);
+    expect(await repo.claimPending(minutesFromNow(5), 10, ["email", "telegram"])).toEqual([]);
+    expect(await repo.claimPending(minutesFromNow(11), 10, ["email", "telegram"])).toHaveLength(1);
   });
 
   it("stops after a sent email", async () => {
     const repo = createNotificationRepository(db);
     const id = await queue("owner@northlane.studio");
-    await repo.claimPending(now, 10);
+    await repo.claimPending(now, 10, ["email", "telegram"]);
 
     await repo.markSent(id, now);
 
-    expect(await repo.claimPending(minutesFromNow(60), 10)).toEqual([]);
+    expect(await repo.claimPending(minutesFromNow(60), 10, ["email", "telegram"])).toEqual([]);
   });
 
   it("keeps the error of a failed send and retries it later", async () => {
     const repo = createNotificationRepository(db);
     const id = await queue("owner@northlane.studio");
-    await repo.claimPending(now, 10);
+    await repo.claimPending(now, 10, ["email", "telegram"]);
 
     await repo.markFailed(id, "Resend refused the email with status 500");
 
     expect(await db.select({ attempts: notifications.attempts, lastError: notifications.lastError }).from(notifications)).toEqual([
       { attempts: 1, lastError: "Resend refused the email with status 500" },
     ]);
-    expect(await repo.claimPending(minutesFromNow(11), 10)).toHaveLength(1);
+    expect(await repo.claimPending(minutesFromNow(11), 10, ["email", "telegram"])).toHaveLength(1);
   });
 
   it("gives up after the last attempt", async () => {
     await queue("owner@northlane.studio", { attempts: MAX_ATTEMPTS });
 
-    expect(await createNotificationRepository(db).claimPending(now, 10)).toEqual([]);
+    expect(await createNotificationRepository(db).claimPending(now, 10, ["email", "telegram"])).toEqual([]);
   });
 
   it("reads the end of a resolved incident", async () => {
     await db.update(incidents).set({ resolvedAt: now });
     await queue("owner@northlane.studio", { kind: "incident_resolved" });
 
-    expect(await createNotificationRepository(db).claimPending(now, 10)).toMatchObject([{ kind: "incident_resolved", resolvedAt: now }]);
+    expect(await createNotificationRepository(db).claimPending(now, 10, ["email", "telegram"])).toMatchObject([{ kind: "incident_resolved", resolvedAt: now }]);
+  });
+
+  it("claims only the channels the run can send to", async () => {
+    await queue("owner@northlane.studio");
+    await queue("607299479", { channel: "telegram" });
+    const repo = createNotificationRepository(db);
+
+    expect((await repo.claimPending(now, 10, ["telegram"])).map((row) => row.recipient)).toEqual(["607299479"]);
+    expect(await db.select({ recipient: notifications.recipient, attempts: notifications.attempts }).from(notifications).where(eq(notifications.channel, "email"))).toEqual([
+      { recipient: "owner@northlane.studio", attempts: 0 },
+    ]);
   });
 });

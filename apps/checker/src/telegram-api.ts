@@ -44,6 +44,7 @@ export function createTelegramApi(fetchImpl: typeof fetch, botToken: string, upd
     },
 
     async sendMessage(chatId: number, text: string): Promise<void> {
+      if (!Number.isSafeInteger(chatId)) throw new Error("Telegram chat id is not a whole number");
       await call("sendMessage", { chat_id: chatId, text, link_preview_options: { is_disabled: true } });
     },
   };
