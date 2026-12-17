@@ -25,3 +25,17 @@ export async function validateSession(sessions: SessionRepository, tokenHash: st
   }
   return session;
 }
+
+interface StartSessionDeps {
+  sessions: Pick<SessionRepository, "create">;
+  generateToken: () => string;
+  hashToken: (token: string) => string;
+}
+
+// Only the hash is stored, so a leaked sessions table cannot be used to sign in.
+export async function startSession({ sessions, generateToken, hashToken }: StartSessionDeps, userId: string, now: Date): Promise<{ token: string; expiresAt: Date }> {
+  const token = generateToken();
+  const expiresAt = sessionExpiry(now);
+  await sessions.create(hashToken(token), { userId, expiresAt });
+  return { token, expiresAt };
+}

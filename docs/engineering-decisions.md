@@ -84,3 +84,11 @@ The web app reads `apps/web/.env.local`, as Next.js expects, and the database sc
 `.env.local`. Variables are checked with Zod the first time they are needed, not at import, so
 `next build` and the tests run without real secrets. The database client turns off prepared
 statements because Neon's connection pooler does not support them.
+
+## Session cookie and page protection
+The browser gets a random token in an `httpOnly`, `SameSite=Lax` cookie, named with the `__Host-`
+prefix in production so it is always `Secure` and tied to this host. The database stores only the
+token's hash. Signing out deletes the row, so a copied cookie stops working at once. Every protected
+page calls `requireAccount()`, which checks the session in the database; there is no Proxy check,
+because a cookie that only looks present proves nothing. Server Actions already refuse requests
+from other origins, which covers CSRF for the forms.

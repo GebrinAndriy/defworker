@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SESSION_TTL_MS, sessionExpiry, validateSession, type Session, type SessionRepository } from "./session";
+import { SESSION_TTL_MS, sessionExpiry, startSession, validateSession, type Session, type SessionRepository } from "./session";
 
 function fakeSessions(initial: Record<string, Session>) {
   const rows = new Map(Object.entries(initial));
@@ -38,5 +38,16 @@ describe("validateSession", () => {
 
     expect(await validateSession(sessions, "abc", now)).toBeNull();
     expect(rows.has("abc")).toBe(false);
+  });
+});
+
+describe("startSession", () => {
+  it("gives the token to the browser and stores only its hash", async () => {
+    const { sessions, rows } = fakeSessions({});
+
+    const started = await startSession({ sessions, generateToken: () => "token", hashToken: (token) => `hash-of-${token}` }, "u1", now);
+
+    expect(started).toEqual({ token: "token", expiresAt: sessionExpiry(now) });
+    expect([...rows]).toEqual([["hash-of-token", { userId: "u1", expiresAt: sessionExpiry(now) }]]);
   });
 });
