@@ -120,3 +120,22 @@ The dashboard only shows its forms to signed-in users, but a Server Action is a 
 that anyone can call with any form data. Each action therefore calls `requireAccount()` itself and
 takes the agency from the session, never from the form. Removing a site deletes by both site id
 and agency id, so an id from another agency removes nothing.
+
+## SSRF guard: check the addresses, not the name
+DefWorker fetches URLs that customers type in, which is exactly what an attacker wants: a URL like
+`http://169.254.169.254/` would make our server read cloud metadata. `checkFetchTarget` in core
+refuses anything that is not a public address:
+- IP literals are classified directly. The WHATWG URL parser first turns tricks such as
+  `2130706433` or `0x7f.0.0.1` into `127.0.0.1`, so they cannot slip past.
+- Names ending in `localhost`, `.local`, `.internal` or `.home.arpa` are refused without DNS.
+- Other names are resolved, and every returned address must be public. One private record among
+  public ones is enough to refuse, and `localtest.me`, a public name for `127.0.0.1`, is refused.
+- Only ports 80, 443, 8080 and 8443 are allowed, so a public host's SSH or Redis is out of reach.
+
+The blocked ranges follow the IANA special-purpose registries, IPv4-mapped and NAT64 IPv6 addresses
+are judged by the IPv4 address inside them, and for IPv6 only global unicast (`2000::/3`) counts.
+The DNS lookup is passed in as a function, so core stays pure and the tests use a fake resolver.
+
+The check also runs when a site is added, so the form can explain the problem. It does not end the
+job: DNS can change after that (rebinding), so whatever fetches the URL must check again, connect
+only to the returned addresses and check every redirect.
