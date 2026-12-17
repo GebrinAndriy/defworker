@@ -209,3 +209,14 @@ A unique key on (incident, kind, recipient) keeps the queue itself free of dupli
 Every member of the agency gets the email; per-person settings can come later. The Resend client
 lives in `packages/email`, shared by the web app (sign-up) and the Worker. A run keeps 5 of its
 50 subrequests for emails.
+
+## Uptime is measured in time, from incidents
+Uptime is the share of the last 30 days not covered by an incident, counted from when the site was
+added, rounded down so a minute of downtime never shows as 100%. Counting passed checks instead
+would be skewed twice: a suspected site is checked every minute instead of every five, so a short
+blip weighs five times more, and a single failed check that the next one cleared would count as
+downtime although no incident was ever opened. Incidents are already the confirmed record of when
+a site was down, so uptime reads from them and the `checks` table is not scanned at all.
+
+The latest check per site comes from one `DISTINCT ON (site_id)` query that walks the existing
+`(site_id, checked_at desc)` index.

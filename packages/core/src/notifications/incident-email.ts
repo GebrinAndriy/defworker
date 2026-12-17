@@ -26,7 +26,7 @@ export function formatDuration(ms: number): string {
   return rest === 0 ? hoursText : `${hoursText} ${rest} min`;
 }
 
-function utc(date: Date): string {
+export function formatUtcMinute(date: Date): string {
   return `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
 }
 
@@ -38,7 +38,7 @@ export function incidentEmail(notification: PendingNotification): EmailMessage {
       to: recipient,
       subject: `Down: ${siteName}`,
       text: [
-        `${siteName} (${siteUrl}) has been down since ${utc(startedAt)}: ${describeCause(cause)}.`,
+        `${siteName} (${siteUrl}) has been down since ${formatUtcMinute(startedAt)}: ${describeCause(cause)}.`,
         "We confirmed it with a second check a minute later. We keep checking every minute and will email you when it is back.",
       ].join("\n\n"),
     };
@@ -49,8 +49,8 @@ export function incidentEmail(notification: PendingNotification): EmailMessage {
     to: recipient,
     subject: `Back up: ${siteName}`,
     text: [
-      `${siteName} (${siteUrl}) is answering again since ${utc(resolvedAt)}.`,
-      `It was down for ${formatDuration(resolvedAt.getTime() - startedAt.getTime())}, from ${utc(startedAt)}: ${describeCause(cause)}.`,
+      `${siteName} (${siteUrl}) is answering again since ${formatUtcMinute(resolvedAt)}.`,
+      `It was down for ${formatDuration(resolvedAt.getTime() - startedAt.getTime())}, from ${formatUtcMinute(startedAt)}: ${describeCause(cause)}.`,
     ].join("\n\n"),
   };
 }

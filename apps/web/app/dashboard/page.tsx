@@ -1,11 +1,13 @@
 import { FREE_PLAN_SITE_LIMIT } from "@defworker/core";
-import { createClientRepository, createSiteRepository } from "@defworker/db";
+import { createClientRepository, createMonitoringRepository, createSiteRepository } from "@defworker/db";
 import type { Metadata } from "next";
 import { requireAccount } from "@/lib/auth/current-account";
 import { getDb } from "@/lib/db";
+import { siteOverview, uptimeWindowStart, type SiteOverview } from "@/lib/monitoring/site-overview";
 import { signOutAction } from "./actions";
 import { AddClientForm } from "./add-client-form";
 import { AddSiteForm } from "./add-site-form";
+import { IncidentList } from "./incident-list";
 import { SiteList } from "./site-list";
 
 export const metadata: Metadata = { title: "Dashboard: DefWorker" };
@@ -13,7 +15,15 @@ export const metadata: Metadata = { title: "Dashboard: DefWorker" };
 export default async function DashboardPage() {
   const account = await requireAccount();
   const db = getDb();
-  const [clients, sites] = await Promise.all([createClientRepository(db).listByAgency(account.agency.id), createSiteRepository(db).listByAgency(account.agency.id)]);
+  const monitoring = createMonitoringRepository(db);
+  const now = new Date();
+  const [clients, sites, health, incidents] = await Promise.all([
+    createClientRepository(db).listByAgency(account.agency.id),
+    createSiteRepository(db).listByAgency(account.agency.id),
+    monitoring.healthByAgency(account.agency.id),
+    monitoring.incidentsSince(account.agency.id, uptimeWindowStart(now)),
+  ]);
+  const overviews = new Map<string, SiteOverview>(health.map((site) => [site.siteId, siteOverview(site, incidents, now)]));
   const atLimit = sites.length >= FREE_PLAN_SITE_LIMIT;
 
   return (
@@ -31,7 +41,12 @@ export default async function DashboardPage() {
         <p>
           {sites.length} of {FREE_PLAN_SITE_LIMIT} sites on the free plan
         </p>
-        <SiteList clients={clients} sites={sites} />
+        <SiteList clients={clients} sites={sites} overviews={overviews} />
+      </section>
+
+      <section aria-labelledby="incidents-title">
+        <h2 id="incidents-title">Incidents</h2>
+        <IncidentList incidents={incidents} now={now} />
       </section>
 
       <section aria-label="Add">
