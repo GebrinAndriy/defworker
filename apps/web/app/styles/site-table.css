@@ -70,7 +70,7 @@
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
 @media (max-width: 1100px) {
-  .tr { grid-template-columns: minmax(150px, 1.4fr) minmax(120px, 1.4fr) 90px 120px; }
+  .tr { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) 72px auto; gap: 14px; }
   .tr > :nth-child(4) { display: none; }
 }
 @media (max-width: 760px) {
