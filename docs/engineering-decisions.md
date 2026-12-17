@@ -220,3 +220,20 @@ a site was down, so uptime reads from them and the `checks` table is not scanned
 
 The latest check per site comes from one `DISTINCT ON (site_id)` query that walks the existing
 `(site_id, checked_at desc)` index.
+
+## Telegram chats connect without a webhook
+A Telegram bot learns about new messages either by a webhook, which needs a public HTTPS endpoint,
+or by polling `getUpdates`. The checker already runs every minute, so it polls: one subrequest per
+run, no public endpoint, nothing to secure against forged webhook calls. The cost is up to a
+minute of delay before a chat is confirmed, which is fine for a one-time setup step.
+
+Connecting a chat works like the sign-up email link. The dashboard makes a one-time token, keeps
+only its SHA-256 hash, and shows `t.me/<bot>?start=<token>` (or `startgroup` for a team chat).
+The Worker reads `/start <token>`, hashes it the same way, and links the chat to the agency. The
+token is deleted on first use, expired or not, so a link connects at most one chat. A bare `/start`
+(someone who found the bot by search) gets a reply that explains how to connect.
+
+The update cursor lives in a one-row table. A run holds that row with `FOR UPDATE SKIP LOCKED`
+while it reads updates and links chats, so two overlapping runs never handle the same update, and
+a failed run moves neither the cursor nor the token: the next run tries the same update again.
+Replies go out after the commit, so nobody is told a chat is connected when it is not.
