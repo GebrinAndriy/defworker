@@ -13,6 +13,7 @@ export function ConnectTelegram() {
       <button type="submit" disabled={pending}>
         {pending ? "Making a link…" : state.status === "ready" ? "Make a new link" : "Connect Telegram"}
       </button>
+      {state.status === "error" ? <p role="alert">{state.message}</p> : null}
       {state.status === "ready" ? (
         <p role="status">
           <a href={state.links.privateChat} target="_blank" rel="noreferrer">

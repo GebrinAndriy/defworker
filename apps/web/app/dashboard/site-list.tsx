@@ -2,7 +2,14 @@ import type { Client, Site } from "@defworker/core";
 import type { SiteOverview } from "@/lib/monitoring/site-overview";
 import { removeSiteAction } from "./site-actions";
 
-export function SiteList({ clients, sites, overviews }: { clients: Client[]; sites: Site[]; overviews: ReadonlyMap<string, SiteOverview> }) {
+interface SiteListProps {
+  clients: Client[];
+  sites: Site[];
+  overviews: ReadonlyMap<string, SiteOverview>;
+  readOnly: boolean;
+}
+
+export function SiteList({ clients, sites, overviews, readOnly }: SiteListProps) {
   if (clients.length === 0) return <p>Add your first client, then the sites you look after for them.</p>;
 
   return (
@@ -27,12 +34,14 @@ export function SiteList({ clients, sites, overviews }: { clients: Client[]; sit
                           {overview.uptime ? <span> · {overview.uptime} uptime, 30 days</span> : null}
                         </p>
                       ) : null}
-                      <form action={removeSiteAction}>
-                        <input type="hidden" name="siteId" value={site.id} />
-                        <button type="submit" aria-label={`Remove ${site.name}`}>
-                          Remove
-                        </button>
-                      </form>
+                      {readOnly ? null : (
+                        <form action={removeSiteAction}>
+                          <input type="hidden" name="siteId" value={site.id} />
+                          <button type="submit" aria-label={`Remove ${site.name}`}>
+                            Remove
+                          </button>
+                        </form>
+                      )}
                     </li>
                   );
                 })}

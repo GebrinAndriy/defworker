@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TryDemo } from "./try-demo";
 
 export default function HomePage() {
   return (
@@ -8,6 +9,7 @@ export default function HomePage() {
       <p>
         <Link href="/sign-up">Create an account</Link> or <Link href="/sign-in">sign in</Link>
       </p>
+      <TryDemo />
     </main>
   );
 }

@@ -10,7 +10,8 @@
   },
   "scripts": {
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed-demo": "tsx src/demo/run-seed-demo.ts"
   },
   "dependencies": {
     "@defworker/core": "*",
@@ -21,6 +22,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3",
     "dotenv": "18.0.10",
-    "drizzle-kit": "0.31.11"
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.23.16"
   }
 }

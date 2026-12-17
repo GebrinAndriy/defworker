@@ -187,4 +187,21 @@ describe("check repository", () => {
       "incident_resolved telegram -1002233445566",
     ]);
   });
+
+  it("queues nothing for the demo agency", async () => {
+    await db.update(agencies).set({ isDemo: true });
+    const siteId = await addSite("https://due.example/", now);
+    const [member] = await db.insert(users).values({ email: "demo@example.com", passwordHash: "!" }).returning({ id: users.id });
+    await db.insert(agencyMembers).values({ agencyId, userId: member!.id, role: "owner" });
+
+    await createCheckRepository(db).saveBatch([
+      {
+        check: { siteId, checkedAt: now, outcome: "down", failure: "timeout", statusCode: null, responseMs: 10_000 },
+        change: { state: { status: "down", failingSince: now, cause: "timeout" }, event: { type: "opened", startedAt: now, cause: "timeout" }, recheckSoon: false },
+      },
+    ]);
+
+    expect(await db.select().from(incidents)).toHaveLength(1);
+    expect(await db.select().from(notifications)).toEqual([]);
+  });
 });

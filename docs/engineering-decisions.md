@@ -255,3 +255,19 @@ Neon is in AWS `eu-central-1` (Frankfurt), so `apps/web/vercel.json` pins Vercel
 `fra1`. A dashboard load makes several queries in a row, and each one crossing the Atlantic from
 the default `iad1` would add about 90 ms. The web app connects through Neon's pooled endpoint
 (PgBouncer), so many short-lived function instances do not run out of Postgres connections.
+
+## A shared, read-only demo agency
+Sign-up needs a confirmed email, and until a domain is verified in Resend only the owner's address
+receives mail, so a visitor could not try the app at all. "Try the demo" instead starts a normal
+session for the user of the one agency marked `is_demo` (a partial unique index allows only one).
+There is no demo password: the stored hash matches nothing, so the account opens only through the
+button.
+
+Everyone shares that agency, so it is read-only: the dashboard hides the forms, and every server
+action refuses changes for a demo account on its own, because actions can be called without the
+page. The demo sites are real public addresses, so the checker keeps the data live; one of them
+answers 200 or 503 at random, so incidents open and close on their own. The demo agency gets no
+alerts, as nobody is behind its addresses.
+
+`npm run db:seed-demo` creates it once with a month of past incidents and does nothing on a second
+run, so it is safe to run against any database.
