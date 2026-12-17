@@ -1,9 +1,11 @@
 import { startDemoAction } from "./demo-actions";
 
-export function TryDemo() {
+export function TryDemo({ variant = "primary" }: { variant?: "primary" | "ghost" }) {
   return (
     <form action={startDemoAction}>
-      <button type="submit">Try the demo</button> <span>No sign-up: look around a sample agency&apos;s dashboard.</span>
+      <button className={`btn btn--${variant}`} type="submit">
+        Try the demo
+      </button>
     </form>
   );
 }

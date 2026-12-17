@@ -11,28 +11,33 @@ export function AddSiteForm({ clients }: { clients: Pick<Client, "id" | "name">[
   const error = state.status === "error" ? state : null;
 
   return (
-    <form action={formAction} aria-labelledby="add-site-title">
+    <form className="stack-form" action={formAction} aria-labelledby="add-site-title">
       <h3 id="add-site-title">Add a site</h3>
 
-      <label htmlFor="site-client">Client</label>
-      <select id="site-client" name="clientId" required defaultValue={error?.values.clientId ?? clients[0]?.id}>
-        {clients.map((client) => (
-          <option key={client.id} value={client.id}>
-            {client.name}
-          </option>
-        ))}
-      </select>
+      <div className="field">
+        <label htmlFor="site-client">Client</label>
+        <select id="site-client" name="clientId" required defaultValue={error?.values.clientId ?? clients[0]?.id}>
+          {clients.map((client) => (
+            <option key={client.id} value={client.id}>
+              {client.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
-      <label htmlFor="site-url">Address</label>
-      <input id="site-url" name="url" required inputMode="url" placeholder="northlane.studio" maxLength={2048} defaultValue={error?.values.url} aria-invalid={Boolean(error)} aria-describedby="site-error" />
+      <div className="field">
+        <label htmlFor="site-url">Address</label>
+        <input id="site-url" name="url" required inputMode="url" placeholder="northlane.studio" maxLength={2048} defaultValue={error?.values.url} aria-invalid={Boolean(error)} aria-describedby="site-error" />
+      </div>
 
-      <label htmlFor="site-name">Name (optional)</label>
-      <input id="site-name" name="name" maxLength={80} placeholder="Main shop" defaultValue={error?.values.name} />
-
-      <p id="site-error" role={error ? "alert" : undefined}>
-        {error?.message}
-      </p>
-      <button type="submit" disabled={pending}>
+      <div className="field">
+        <label htmlFor="site-name">Name (optional)</label>
+        <input id="site-name" name="name" maxLength={80} placeholder="Main shop" defaultValue={error?.values.name} />
+        <p className="field__hint" id="site-error" role={error ? "alert" : undefined}>
+          {error?.message}
+        </p>
+      </div>
+      <button className="btn btn--primary" type="submit" disabled={pending}>
         {pending ? "Adding…" : "Add site"}
       </button>
     </form>

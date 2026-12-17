@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
+import { Geist_Mono, Schibsted_Grotesk } from "next/font/google";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/public.css";
+import "./styles/dashboard.css";
+
+// next/font downloads the files at build time, so visitors' browsers never call Google.
+const text = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-text", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: "DefWorker: website monitoring for web agencies",
-  description: "Uptime, SSL and speed checks for every client site, with alerts and a weekly report in your agency's colours.",
+  description: "Watches every client site an agency looks after and alerts the team by email and Telegram when one goes down.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${text.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

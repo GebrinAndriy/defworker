@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentAccount } from "@/lib/auth/current-account";
+import { PublicShell } from "../components/public-shell";
 import { TryDemo } from "../try-demo";
 import { SignInForm } from "./sign-in-form";
 
@@ -11,13 +12,19 @@ export default async function SignInPage() {
   if (await getCurrentAccount()) redirect("/dashboard");
 
   return (
-    <main>
-      <h1>Sign in to DefWorker</h1>
-      <SignInForm />
-      <p>
-        No account yet? <Link href="/sign-up">Create one</Link>
-      </p>
-      <TryDemo />
-    </main>
+    <PublicShell>
+      <main className="auth">
+        <div className="auth__card">
+          <h1>Sign in</h1>
+          <SignInForm />
+          <div className="auth__alt">
+            <p>
+              No account yet? <Link href="/sign-up">Create one</Link>, or look around a sample agency first.
+            </p>
+            <TryDemo variant="ghost" />
+          </div>
+        </div>
+      </main>
+    </PublicShell>
   );
 }
