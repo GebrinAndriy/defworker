@@ -1,7 +1,8 @@
+export type { Account, AccountRepository, MemberRole } from "./account";
 export { AgencySlugTakenError } from "./agency";
 export type { Agency, AgencyRepository, NewAgency } from "./agency";
 export { MAX_AGENCY_SLUG_LENGTH, toAgencySlug, withSlugSuffix } from "./agency-slug";
-export { SESSION_TTL_MS, sessionExpiry, validateSession } from "./auth/session";
+export { SESSION_TTL_MS, sessionExpiry, startSession, validateSession } from "./auth/session";
 export type { Session, SessionRepository } from "./auth/session";
 export { signIn } from "./auth/sign-in";
 export { SIGN_UP_TTL_MS, confirmSignUp, requestSignUp } from "./auth/sign-up";
