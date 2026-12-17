@@ -157,3 +157,20 @@ failures, since they mean different things to the agency.
 A down result always has a reason and an up result never has one; a `CHECK` constraint enforces
 this. The list of reasons lives in core and the database enum is built from it, so the two cannot
 drift apart.
+
+## The checker runs as a Cloudflare Worker on a one-minute cron
+`apps/checker` claims up to 10 due sites a minute and checks 6 at a time. The free plan allows
+50 subrequests per run, and DNS lookups, requests and database queries all count, so the run keeps
+its own budget: each hop costs 3 (A and AAAA lookups and the request), and a site the budget cannot
+cover is skipped, not recorded as down. Going over the limit would otherwise surface as a fetch
+error, which would look like an outage. With a 5-minute interval this covers about 50 sites; the
+paid plan lifts the limit when needed.
+
+The Worker talks to Neon over HTTP (`@defworker/db/neon-http`), one request per query, with no
+connection pool to keep open. Each driver has its own package entry, so the web app's `postgres`
+client never ends up in the Worker bundle.
+
+Workers `fetch` cannot be told which IP to connect to, so the SSRF check alone cannot stop DNS
+rebinding there. Cloudflare closes that gap: deployed Workers refuse private, loopback and
+link-local targets, both as IP literals and as names that resolve to them. Our check still runs
+first, on every hop, so the result says why a site was refused. The Worker has no public URL.

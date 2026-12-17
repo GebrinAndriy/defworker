@@ -4,6 +4,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./postgres": "./src/postgres.ts",
+    "./neon-http": "./src/neon-http.ts",
     "./testing": "./src/testing/create-test-db.ts"
   },
   "scripts": {
@@ -12,6 +14,7 @@
   },
   "dependencies": {
     "@defworker/core": "*",
+    "@neondatabase/serverless": "1.2.2",
     "drizzle-orm": "0.45.4",
     "postgres": "4.3.0"
   },

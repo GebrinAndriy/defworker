@@ -11,7 +11,7 @@
   },
   "scripts": {
     "lint": "eslint apps packages eslint.config.js vitest.config.ts",
-    "typecheck": "tsc --build && npm run typecheck -w @defworker/web",
+    "typecheck": "tsc --build && npm run typecheck -w @defworker/web && npm run typecheck -w @defworker/checker",
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "npm run build --workspaces --if-present",

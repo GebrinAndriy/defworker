@@ -22,19 +22,42 @@ export class RequestTimeoutError extends Error {
   }
 }
 
+// Thrown when the run has no subrequests left: the site was not checked, which is not the same as down.
+export class CheckSkippedError extends Error {
+  constructor() {
+    super("No subrequests left in this run");
+    this.name = "CheckSkippedError";
+  }
+}
+
+export class SubrequestBudget {
+  constructor(private left: number) {}
+
+  take(count: number): boolean {
+    if (count > this.left) return false;
+    this.left -= count;
+    return true;
+  }
+}
+
+// A hop costs two DNS lookups (A and AAAA) and the request itself.
+export const SUBREQUESTS_PER_HOP = 3;
+
 export interface HttpCheckDeps {
   resolve: ResolveHost;
   // Must not follow redirects itself, and must throw RequestTimeoutError when it gives up waiting.
   request: (url: string, addresses: string[]) => Promise<HttpResponse>;
   clock: () => number;
+  budget?: SubrequestBudget;
 }
 
-export async function runHttpCheck({ resolve, request, clock }: HttpCheckDeps, url: string): Promise<CheckResult> {
+export async function runHttpCheck({ resolve, request, clock, budget }: HttpCheckDeps, url: string): Promise<CheckResult> {
   const startedAt = clock();
   const down = (failure: CheckFailure, statusCode: number | null = null): CheckResult => ({ outcome: "down", failure, statusCode, responseMs: clock() - startedAt });
 
   let current = url;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    if (budget && !budget.take(SUBREQUESTS_PER_HOP)) throw new CheckSkippedError();
     // Checked on every hop: a public site may redirect to an internal address.
     const target = await checkFetchTarget(resolve, current);
     if (!target.ok) return down(target.reason);

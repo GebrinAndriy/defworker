@@ -4,7 +4,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores(["**/node_modules/", "**/dist/", "**/.next/", "**/.wrangler/", "**/coverage/", "**/next-env.d.ts"]),
+  globalIgnores(["**/node_modules/", "**/dist/", "**/.next/", "**/.wrangler/", "**/coverage/", "**/next-env.d.ts", "**/worker-configuration.d.ts"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   {

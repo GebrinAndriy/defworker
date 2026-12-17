@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RequestTimeoutError, runHttpCheck, type HttpCheckDeps, type HttpResponse } from "./http-check";
+import { CheckSkippedError, RequestTimeoutError, runHttpCheck, SubrequestBudget, type HttpCheckDeps, type HttpResponse } from "./http-check";
 
 const PUBLIC = ["93.184.216.34"];
 
@@ -91,5 +91,16 @@ describe("runHttpCheck", () => {
 
     expect(await runHttpCheck(checkDeps, "https://gone.example/")).toMatchObject({ outcome: "down", failure: "unresolvable" });
     expect(requested).toEqual([]);
+  });
+
+  it("spends three subrequests per hop and stops when none are left", async () => {
+    const { checkDeps, requested } = deps({
+      "http://northlane.studio/": redirect("https://northlane.studio/"),
+      "https://northlane.studio/": ok(),
+    });
+
+    await expect(runHttpCheck({ ...checkDeps, budget: new SubrequestBudget(5) }, "http://northlane.studio/")).rejects.toThrow(CheckSkippedError);
+    expect(requested).toHaveLength(1);
+    expect(await runHttpCheck({ ...checkDeps, budget: new SubrequestBudget(6) }, "http://northlane.studio/")).toMatchObject({ outcome: "up" });
   });
 });

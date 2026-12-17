@@ -1,5 +1,6 @@
 import "server-only";
-import { createDatabase, type Database } from "@defworker/db";
+import type { Database } from "@defworker/db";
+import { createDatabase } from "@defworker/db/postgres";
 import { getServerEnv } from "./env";
 
 const globalForDb = globalThis as unknown as { db?: Database };
