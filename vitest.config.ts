@@ -4,5 +4,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["packages/*/src/**/*.test.ts", "apps/*/{app,lib}/**/*.test.ts"],
+    // The first hook in a database test file starts Postgres in WASM and migrates it; under parallel load that passes 10s.
+    hookTimeout: 30_000,
   },
 });

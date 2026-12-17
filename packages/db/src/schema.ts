@@ -1,4 +1,6 @@
-import { foreignKey, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { CHECK_FAILURES } from "@defworker/core";
+import { sql } from "drizzle-orm";
+import { check, foreignKey, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 
 export const agencies = pgTable("agencies", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -82,11 +84,35 @@ export const sites = pgTable(
     name: text("name").notNull(),
     url: text("url").notNull(),
     checkIntervalSeconds: integer("check_interval_seconds").notNull(),
+    nextCheckAt: timestamp("next_check_at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index("sites_next_check_at_idx").on(table.nextCheckAt),
     foreignKey({ name: "sites_client_fk", columns: [table.agencyId, table.clientId], foreignColumns: [clients.agencyId, clients.id] }).onDelete("cascade"),
     unique("sites_agency_id_url_unique").on(table.agencyId, table.url),
     index("sites_client_id_idx").on(table.clientId),
+  ],
+);
+
+export const checkOutcome = pgEnum("check_outcome", ["up", "down"]);
+export const checkFailure = pgEnum("check_failure", CHECK_FAILURES);
+
+export const checks = pgTable(
+  "checks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    siteId: uuid("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    checkedAt: timestamp("checked_at", { withTimezone: true }).notNull(),
+    outcome: checkOutcome("outcome").notNull(),
+    failure: checkFailure("failure"),
+    statusCode: integer("status_code"),
+    responseMs: integer("response_ms").notNull(),
+  },
+  (table) => [
+    index("checks_site_id_checked_at_idx").on(table.siteId, table.checkedAt.desc()),
+    check("checks_failure_matches_outcome", sql`(${table.outcome} = 'up') = (${table.failure} IS NULL)`),
   ],
 );

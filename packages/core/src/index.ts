@@ -10,7 +10,6 @@ export type { ConfirmSignUpResult, OwnerAccountRepository, PendingSignUp, Pendin
 export { EmailTakenError, normalizeEmail } from "./auth/user";
 export type { PasswordHasher, UserCredentials, UserRepository } from "./auth/user";
 export { FULL_UPTIME_BP, formatUptime, uptimeBasisPoints } from "./uptime";
-export type { CheckResult } from "./uptime";
 export { DEFAULT_CHECK_INTERVAL_SECONDS, FREE_PLAN_SITE_LIMIT, MAX_NAME_LENGTH, addSite } from "./site";
 export type { AddSiteInput, AddSiteResult, Client, ClientRepository, CreateSiteResult, NewSite, Site, SiteRepository } from "./site";
 export { MAX_SITE_URL_LENGTH, normalizeSiteUrl } from "./site-url";
@@ -18,3 +17,6 @@ export type { SiteUrlResult } from "./site-url";
 export { ALLOWED_PORTS, checkFetchTarget } from "./net/fetch-target";
 export type { FetchTargetCheck, ResolveHost } from "./net/fetch-target";
 export { isIpLiteral, isPublicIp } from "./net/ip-address";
+export { CHECK_FAILURES, MAX_REDIRECTS, RequestTimeoutError, runHttpCheck } from "./checks/http-check";
+export type { CheckFailure, CheckResult, HttpCheckDeps, HttpResponse } from "./checks/http-check";
+export type { CheckRepository, DueSite, RecordedCheck } from "./checks/check-repository";

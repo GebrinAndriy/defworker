@@ -1,13 +1,9 @@
 export const FULL_UPTIME_BP = 10_000;
 
-export interface CheckResult {
-  ok: boolean;
-}
-
 // Basis points, rounded down: one failed check must never read as 100%.
-export function uptimeBasisPoints(checks: readonly CheckResult[]): number | null {
+export function uptimeBasisPoints(checks: readonly { outcome: "up" | "down" }[]): number | null {
   if (checks.length === 0) return null;
-  const passed = checks.filter((check) => check.ok).length;
+  const passed = checks.filter((check) => check.outcome === "up").length;
   return Math.floor((passed * FULL_UPTIME_BP) / checks.length);
 }
 

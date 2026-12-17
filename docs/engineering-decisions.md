@@ -139,3 +139,21 @@ The DNS lookup is passed in as a function, so core stays pure and the tests use 
 The check also runs when a site is added, so the form can explain the problem. It does not end the
 job: DNS can change after that (rebinding), so whatever fetches the URL must check again, connect
 only to the returned addresses and check every redirect.
+
+## Checks claim their sites with one UPDATE
+Each site has a `next_check_at`. A checker run claims the sites that are due with a single
+statement: it selects them `FOR UPDATE SKIP LOCKED` and moves their `next_check_at` forward by the
+site's interval. If two runs overlap, the second skips the rows the first holds, so no site is
+checked twice, and a run that crashes only delays a site by one interval. Being one statement, it
+also works over Neon's HTTP driver, which has no long transactions.
+
+## The HTTP check follows redirects itself
+The check asks the HTTP client not to follow redirects and follows up to 5 itself, running the SSRF
+check on every hop, because a public site can redirect to an internal address. 2xx and 3xx answers
+count as up, 4xx and 5xx as down. A timeout and a refused connection are recorded as different
+failures, since they mean different things to the agency.
+
+## Results keep their reason, and the database checks it
+A down result always has a reason and an up result never has one; a `CHECK` constraint enforces
+this. The list of reasons lives in core and the database enum is built from it, so the two cannot
+drift apart.
