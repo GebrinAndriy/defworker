@@ -5,6 +5,7 @@ import { createClientRepository, createSiteRepository } from "@defworker/db";
 import { refresh } from "next/cache";
 import { requireAccount } from "@/lib/auth/current-account";
 import { getDb } from "@/lib/db";
+import { resolveHost } from "@/lib/net/resolve-host";
 import { clientFormSchema, siteFormSchema, siteIdSchema } from "@/lib/sites/schemas";
 
 export type ClientFormState = { status: "idle" | "saved" } | { status: "error"; message: string; name: string };
@@ -16,6 +17,9 @@ const SITE_ERRORS: Record<Exclude<AddSiteResult, { ok: true }>["reason"], string
   limit_reached: "The free plan covers 3 sites. Remove one to add another.",
   client_not_found: "Choose one of your clients",
   url_taken: "This site is already on your list",
+  not_public: "This address points to a private or local network, so we cannot check it",
+  port_not_allowed: "Use the standard web ports: 80, 443, 8080 or 8443",
+  unresolvable: "We could not find this domain. Check the spelling.",
 };
 
 function field(formData: FormData, name: string): string {
@@ -41,7 +45,7 @@ export async function addSiteAction(_previous: SiteFormState, formData: FormData
   const parsed = siteFormSchema.safeParse(values);
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the form", values };
 
-  const result = await addSite(createSiteRepository(getDb()), { agencyId: account.agency.id, ...parsed.data });
+  const result = await addSite({ sites: createSiteRepository(getDb()), resolve: resolveHost }, { agencyId: account.agency.id, ...parsed.data });
   if (!result.ok) return { status: "error", message: SITE_ERRORS[result.reason], values };
   refresh();
   return { status: "saved" };

@@ -1,3 +1,4 @@
+import { checkFetchTarget, type ResolveHost } from "./net/fetch-target";
 import { normalizeSiteUrl } from "./site-url";
 
 export const FREE_PLAN_SITE_LIMIT = 3;
@@ -43,11 +44,20 @@ export interface AddSiteInput {
   name?: string;
 }
 
-export type AddSiteResult = CreateSiteResult | { ok: false; reason: "invalid_url" | "invalid_name" };
+export type AddSiteResult = CreateSiteResult | { ok: false; reason: "invalid_url" | "invalid_name" | "not_public" | "port_not_allowed" | "unresolvable" };
 
-export async function addSite(sites: Pick<SiteRepository, "createWithinLimit">, input: AddSiteInput, limit = FREE_PLAN_SITE_LIMIT): Promise<AddSiteResult> {
+interface AddSiteDeps {
+  sites: Pick<SiteRepository, "createWithinLimit">;
+  resolve: ResolveHost;
+}
+
+export async function addSite({ sites, resolve }: AddSiteDeps, input: AddSiteInput, limit = FREE_PLAN_SITE_LIMIT): Promise<AddSiteResult> {
   const url = normalizeSiteUrl(input.url);
   if (!url.ok) return { ok: false, reason: "invalid_url" };
+
+  // Refused early so the form can explain; the checker runs the same check before every request.
+  const target = await checkFetchTarget(resolve, url.url);
+  if (!target.ok) return { ok: false, reason: target.reason === "invalid" ? "invalid_url" : target.reason };
 
   const name = input.name?.trim() || url.hostname;
   if (name.length > MAX_NAME_LENGTH) return { ok: false, reason: "invalid_name" };
