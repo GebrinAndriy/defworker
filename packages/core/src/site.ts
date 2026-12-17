@@ -1,0 +1,57 @@
+import { normalizeSiteUrl } from "./site-url";
+
+export const FREE_PLAN_SITE_LIMIT = 3;
+export const DEFAULT_CHECK_INTERVAL_SECONDS = 300;
+export const MAX_NAME_LENGTH = 80;
+
+export interface Client {
+  id: string;
+  agencyId: string;
+  name: string;
+}
+
+export interface Site {
+  id: string;
+  agencyId: string;
+  clientId: string;
+  name: string;
+  url: string;
+  checkIntervalSeconds: number;
+}
+
+export type NewSite = Omit<Site, "id">;
+
+export type CreateSiteResult = { ok: true; site: Site } | { ok: false; reason: "limit_reached" | "client_not_found" | "url_taken" };
+
+export interface ClientRepository {
+  create(client: Omit<Client, "id">): Promise<Client>;
+  listByAgency(agencyId: string): Promise<Client[]>;
+}
+
+export interface SiteRepository {
+  // Checks the client, the limit and the URL and inserts in one transaction, so two parallel adds cannot pass the limit.
+  createWithinLimit(site: NewSite, limit: number): Promise<CreateSiteResult>;
+  listByAgency(agencyId: string): Promise<Site[]>;
+}
+
+export interface AddSiteInput {
+  agencyId: string;
+  clientId: string;
+  url: string;
+  name?: string;
+}
+
+export type AddSiteResult = CreateSiteResult | { ok: false; reason: "invalid_url" | "invalid_name" };
+
+export async function addSite(sites: Pick<SiteRepository, "createWithinLimit">, input: AddSiteInput, limit = FREE_PLAN_SITE_LIMIT): Promise<AddSiteResult> {
+  const url = normalizeSiteUrl(input.url);
+  if (!url.ok) return { ok: false, reason: "invalid_url" };
+
+  const name = input.name?.trim() || url.hostname;
+  if (name.length > MAX_NAME_LENGTH) return { ok: false, reason: "invalid_name" };
+
+  return sites.createWithinLimit(
+    { agencyId: input.agencyId, clientId: input.clientId, name, url: url.url, checkIntervalSeconds: DEFAULT_CHECK_INTERVAL_SECONDS },
+    limit,
+  );
+}
