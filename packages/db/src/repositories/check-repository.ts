@@ -1,8 +1,25 @@
-import { RECHECK_SECONDS, type CheckRepository } from "@defworker/core";
+import { RECHECK_SECONDS, type CheckRepository, type NotificationKind } from "@defworker/core";
 import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import type { Database } from "../database";
-import { checks, incidents, sites } from "../schema";
+import { agencyMembers, checks, incidents, notifications, sites, users } from "../schema";
 import { fromSiteState, toSiteState } from "./site-state-columns";
+
+type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+// Everyone in the site's agency hears about its incidents.
+async function queueNotifications(tx: Transaction, siteId: string, incidentId: string, kind: NotificationKind) {
+  const members = await tx
+    .select({ email: users.email })
+    .from(sites)
+    .innerJoin(agencyMembers, eq(agencyMembers.agencyId, sites.agencyId))
+    .innerJoin(users, eq(users.id, agencyMembers.userId))
+    .where(eq(sites.id, siteId));
+  if (members.length === 0) return;
+  await tx
+    .insert(notifications)
+    .values(members.map(({ email }) => ({ incidentId, kind, recipient: email })))
+    .onConflictDoNothing();
+}
 
 export function createCheckRepository(db: Database): CheckRepository {
   return {
@@ -53,12 +70,19 @@ export function createCheckRepository(db: Database): CheckRepository {
             .where(eq(sites.id, check.siteId));
 
           if (change.event?.type === "opened") {
-            await tx.insert(incidents).values({ siteId: check.siteId, startedAt: change.event.startedAt, cause: change.event.cause }).onConflictDoNothing();
+            const [opened] = await tx
+              .insert(incidents)
+              .values({ siteId: check.siteId, startedAt: change.event.startedAt, cause: change.event.cause })
+              .onConflictDoNothing()
+              .returning({ id: incidents.id });
+            if (opened) await queueNotifications(tx, check.siteId, opened.id, "incident_opened");
           } else if (change.event?.type === "resolved") {
-            await tx
+            const [resolved] = await tx
               .update(incidents)
               .set({ resolvedAt: change.event.resolvedAt })
-              .where(and(eq(incidents.siteId, check.siteId), isNull(incidents.resolvedAt)));
+              .where(and(eq(incidents.siteId, check.siteId), isNull(incidents.resolvedAt)))
+              .returning({ id: incidents.id });
+            if (resolved) await queueNotifications(tx, check.siteId, resolved.id, "incident_resolved");
           }
         }
       });

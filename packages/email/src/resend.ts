@@ -1,8 +1,4 @@
-export interface EmailMessage {
-  to: string;
-  subject: string;
-  text: string;
-}
+import type { EmailMessage } from "@defworker/core";
 
 const RESEND_URL = "https://api.resend.com/emails";
 

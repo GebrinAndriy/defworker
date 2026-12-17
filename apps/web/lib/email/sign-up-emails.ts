@@ -1,5 +1,4 @@
-import { SIGN_UP_TTL_MS, type SignUpEmail } from "@defworker/core";
-import type { EmailMessage } from "./resend";
+import { SIGN_UP_TTL_MS, type EmailMessage, type SignUpEmail } from "@defworker/core";
 
 const HOURS = SIGN_UP_TTL_MS / (60 * 60 * 1000);
 

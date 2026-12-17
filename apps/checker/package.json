@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "@defworker/core": "*",
-    "@defworker/db": "*"
+    "@defworker/db": "*",
+    "@defworker/email": "*"
   },
   "devDependencies": {
     "wrangler": "4.172.1"

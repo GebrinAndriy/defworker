@@ -24,3 +24,9 @@ export type { CheckFailure, CheckResult, HttpCheckDeps, HttpResponse } from "./c
 export type { CheckedSite, CheckRepository, DueSite, RecordedCheck } from "./checks/check-repository";
 export { RECHECK_SECONDS, SITE_STATUSES, nextSiteState } from "./incidents/site-status";
 export type { IncidentEvent, SiteState, SiteStatus, StatusChange } from "./incidents/site-status";
+export type { EmailMessage } from "./notifications/email-message";
+export { deliverNotifications } from "./notifications/deliver";
+export type { DeliveryDeps } from "./notifications/deliver";
+export { describeCause, formatDuration, incidentEmail } from "./notifications/incident-email";
+export { NOTIFICATION_KINDS } from "./notifications/notification-repository";
+export type { NotificationKind, NotificationRepository, PendingNotification } from "./notifications/notification-repository";

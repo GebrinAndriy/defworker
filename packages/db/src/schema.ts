@@ -1,4 +1,4 @@
-import { CHECK_FAILURES, SITE_STATUSES } from "@defworker/core";
+import { CHECK_FAILURES, NOTIFICATION_KINDS, SITE_STATUSES } from "@defworker/core";
 import { sql } from "drizzle-orm";
 import { check, foreignKey, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
@@ -142,5 +142,29 @@ export const incidents = pgTable(
     // At most one open incident per site, whatever the code does.
     uniqueIndex("incidents_one_open_per_site").on(table.siteId).where(sql`${table.resolvedAt} IS NULL`),
     index("incidents_site_id_started_at_idx").on(table.siteId, table.startedAt.desc()),
+  ],
+);
+
+export const notificationKind = pgEnum("notification_kind", NOTIFICATION_KINDS);
+
+// An outbox: rows are written in the same transaction as the incident and sent afterwards.
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    incidentId: uuid("incident_id")
+      .notNull()
+      .references(() => incidents.id, { onDelete: "cascade" }),
+    kind: notificationKind("kind").notNull(),
+    recipient: text("recipient").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("notifications_once_per_recipient").on(table.incidentId, table.kind, table.recipient),
+    index("notifications_pending_idx").on(table.nextAttemptAt).where(sql`${table.sentAt} IS NULL`),
   ],
 );
