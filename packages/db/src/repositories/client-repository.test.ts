@@ -25,4 +25,21 @@ describe("client repository", () => {
 
     expect((await clients.listByAgency(northlane!.id)).map((client) => client.name)).toEqual(["Harbour & Co", "Pixel Forge"]);
   });
+
+  it("sets a status slug only inside the agency and only once per agency", async () => {
+    const [northlane, other] = await db.insert(agencies).values([{ name: "Northlane", slug: "northlane" }, { name: "Other", slug: "other" }]).returning({ id: agencies.id });
+    const clients = createClientRepository(db);
+    const harbour = await clients.create({ agencyId: northlane!.id, name: "Harbour & Co" });
+    const twin = await clients.create({ agencyId: northlane!.id, name: "Harbour & Co" });
+    const theirs = await clients.create({ agencyId: other!.id, name: "Harbour & Co" });
+
+    expect(await clients.setStatusSlug(northlane!.id, harbour.id, "harbour")).toBe("ok");
+    expect(await clients.setStatusSlug(northlane!.id, harbour.id, "harbour")).toBe("ok");
+    expect(await clients.setStatusSlug(northlane!.id, twin.id, "harbour")).toBe("taken");
+    expect(await clients.setStatusSlug(other!.id, theirs.id, "harbour")).toBe("ok");
+    expect(await clients.setStatusSlug(other!.id, harbour.id, "elsewhere")).toBe("not_found");
+
+    expect(await clients.setStatusSlug(northlane!.id, harbour.id, null)).toBe("ok");
+    expect((await clients.listByAgency(northlane!.id)).map((client) => client.statusSlug)).toEqual([null, null]);
+  });
 });

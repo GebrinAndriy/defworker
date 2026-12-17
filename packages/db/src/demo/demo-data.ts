@@ -16,9 +16,10 @@ interface DemoSite {
 
 // Real public addresses, so the checker keeps the demo live. httpbin answers 200 or 503 at random,
 // which makes the third site fail now and then and shows incidents opening and closing.
-export const DEMO_CLIENTS: { name: string; sites: DemoSite[] }[] = [
+export const DEMO_CLIENTS: { name: string; statusSlug: string; sites: DemoSite[] }[] = [
   {
     name: "Harbour & Co",
+    statusSlug: "harbour-and-co",
     sites: [
       { name: "Main site", url: "https://example.com/", pastOutages: [[23, 14, "timeout"], [6, 3, "connection"]] },
       { name: "Docs", url: "https://example.org/", pastOutages: [[12, 41, "http_status"]] },
@@ -26,6 +27,7 @@ export const DEMO_CLIENTS: { name: string; sites: DemoSite[] }[] = [
   },
   {
     name: "Maple Dental",
+    statusSlug: "maple-dental",
     sites: [{ name: "Booking", url: "https://httpbin.org/status/200,503", pastOutages: [[17, 95, "http_status"], [3, 22, "timeout"]] }],
   },
 ];

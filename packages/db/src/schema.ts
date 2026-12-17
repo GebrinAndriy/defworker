@@ -71,10 +71,14 @@ export const clients = pgTable(
       .notNull()
       .references(() => agencies.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
+    statusSlug: text("status_slug"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  // Lets sites point at (agency, client) together, so a site cannot use another agency's client.
-  (table) => [unique("clients_agency_id_id_unique").on(table.agencyId, table.id)],
+  (table) => [
+    // Lets sites point at (agency, client) together, so a site cannot use another agency's client.
+    unique("clients_agency_id_id_unique").on(table.agencyId, table.id),
+    unique("clients_agency_id_status_slug_unique").on(table.agencyId, table.statusSlug),
+  ],
 );
 
 export const checkFailure = pgEnum("check_failure", CHECK_FAILURES);

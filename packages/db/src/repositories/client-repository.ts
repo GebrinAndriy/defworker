@@ -1,9 +1,9 @@
 import type { ClientRepository } from "@defworker/core";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import type { Database } from "../database";
 import { clients } from "../schema";
 
-const columns = { id: clients.id, agencyId: clients.agencyId, name: clients.name };
+const columns = { id: clients.id, agencyId: clients.agencyId, name: clients.name, statusSlug: clients.statusSlug };
 
 export function createClientRepository(db: Database): ClientRepository {
   return {
@@ -15,6 +15,17 @@ export function createClientRepository(db: Database): ClientRepository {
 
     async listByAgency(agencyId) {
       return db.select(columns).from(clients).where(eq(clients.agencyId, agencyId)).orderBy(asc(clients.name));
+    },
+
+    async setStatusSlug(agencyId, clientId, slug) {
+      const sameAgencyClient = and(eq(clients.agencyId, agencyId), eq(clients.id, clientId));
+      // The slug is skipped when another client of the agency has it; the unique constraint still guards a race.
+      const free = slug === null ? sql`true` : sql`not exists (select 1 from ${clients} where ${clients.agencyId} = ${agencyId} and ${clients.statusSlug} = ${slug} and ${clients.id} <> ${clientId})`;
+      const updated = await db.update(clients).set({ statusSlug: slug }).where(and(sameAgencyClient, free)).returning({ id: clients.id });
+      if (updated.length > 0) return "ok";
+
+      const [exists] = await db.select({ id: clients.id }).from(clients).where(sameAgencyClient);
+      return exists ? "taken" : "not_found";
     },
   };
 }

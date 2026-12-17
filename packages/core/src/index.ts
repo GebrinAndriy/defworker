@@ -36,3 +36,5 @@ export type { NotificationChannel, NotificationKind, NotificationRepository, Pen
 export { connectedReply, HOW_TO_CONNECT_REPLY, LINK_EXPIRED_REPLY, parseStartCommand, readTelegramInbox, TELEGRAM_LINK_TTL_MS } from "./telegram/connect-chat";
 export type { TelegramChat, TelegramChatLinker, TelegramInbox, TelegramInboxDeps, TelegramMessage, TelegramReply, TelegramUpdates } from "./telegram/connect-chat";
 export type { ConnectedChat, TelegramChatRepository } from "./telegram/telegram-chats";
+export { STATUS_PAGE_DAYS, dayMarks, publishStatusPage, sitesDown, toStatusSlug, type DayMark } from "./status-page";
+export type { StatusPageData, StatusPageIncident, StatusPageRepository, StatusPageSite } from "./status-page-repository";

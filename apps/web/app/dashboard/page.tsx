@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAccount } from "@/lib/auth/current-account";
 import { getDb } from "@/lib/db";
+import { getServerEnv } from "@/lib/env";
 import { siteOverview, uptimeWindowStart, type SiteOverview } from "@/lib/monitoring/site-overview";
 import { Brand } from "../components/brand";
 import { signOutAction } from "./actions";
@@ -13,6 +14,7 @@ import { boardSites, openIncidents } from "./board";
 import { IncidentList } from "./incident-list";
 import { Sidebar } from "./sidebar";
 import { SiteBoard } from "./site-board";
+import { StatusPages } from "./status-pages";
 import { TelegramChats } from "./telegram-chats";
 
 export const metadata: Metadata = { title: "Sites: DefWorker" };
@@ -83,6 +85,16 @@ export default async function DashboardPage() {
             <p>Last 30 days</p>
           </header>
           <IncidentList incidents={incidents} now={now} />
+        </section>
+
+        <section className="panel" id="status" aria-labelledby="status-title">
+          <header className="panel__head">
+            <h2 id="status-title">Status pages</h2>
+            <p>One public page per client</p>
+          </header>
+          <div className="panel__body">
+            <StatusPages agencySlug={account.agency.slug} appUrl={getServerEnv().APP_URL} clients={clients} readOnly={readOnly} />
+          </div>
         </section>
 
         <div className="grid-2">

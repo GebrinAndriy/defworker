@@ -1,8 +1,10 @@
 export const MAX_AGENCY_SLUG_LENGTH = 40;
 
-const FALLBACK_SLUG = "agency";
-
 export function toAgencySlug(name: string): string {
+  return toSlug(name, "agency");
+}
+
+export function toSlug(name: string, fallback: string): string {
   const slug = name
     .normalize("NFKD")
     .replace(/\p{Mn}/gu, "")
@@ -12,7 +14,7 @@ export function toAgencySlug(name: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, MAX_AGENCY_SLUG_LENGTH)
     .replace(/-+$/, "");
-  return slug || FALLBACK_SLUG;
+  return slug || fallback;
 }
 
 export function withSlugSuffix(slug: string, suffix: string): string {
