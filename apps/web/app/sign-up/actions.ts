@@ -2,13 +2,13 @@
 
 import { confirmSignUp, normalizeEmail, requestSignUp } from "@defworker/core";
 import { createOwnerAccountRepository, createPendingSignUpRepository, createUserRepository } from "@defworker/db";
+import { sendWithResend } from "@defworker/email";
 import { z } from "zod";
 import { scryptHasher } from "@/lib/auth/scrypt-hasher";
 import { generateSecretToken, hashSecretToken } from "@/lib/auth/secret-token";
 import { signUpSchema, type SignUpFields } from "@/lib/auth/sign-up-schema";
 import { randomSlugSuffix } from "@/lib/auth/slug-suffix";
 import { getDb } from "@/lib/db";
-import { sendWithResend } from "@/lib/email/resend";
 import { signUpEmailMessage } from "@/lib/email/sign-up-emails";
 import { getServerEnv } from "@/lib/env";
 

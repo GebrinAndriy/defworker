@@ -193,3 +193,19 @@ an impossible combination does not compile.
 has both, and only `recovering` has a recovery time. A partial unique index allows one open
 incident per site. A run saves its check results, the new statuses and incident changes in one
 transaction, so a crash leaves either all of them or none.
+
+## Incident emails go through an outbox
+The emails for an incident are written to a `notifications` table in the same transaction that
+opens or closes the incident, and sent afterwards by the same run. If Resend is down or the run
+dies between saving and sending, the row is still there and a later run sends it; the email is
+never lost, and never sent for an incident that was rolled back.
+
+A run claims pending rows with `FOR UPDATE SKIP LOCKED` and pushes their next attempt 10 minutes
+ahead, so a row is not sent twice by overlapping runs, and a failed or lost send is retried after
+the lease runs out, up to 5 attempts. A send that succeeds but is not marked (the run dies in
+between) is sent again: at-least-once, which is the right side to err on for an outage alert.
+A unique key on (incident, kind, recipient) keeps the queue itself free of duplicates.
+
+Every member of the agency gets the email; per-person settings can come later. The Resend client
+lives in `packages/email`, shared by the web app (sign-up) and the Worker. A run keeps 5 of its
+50 subrequests for emails.

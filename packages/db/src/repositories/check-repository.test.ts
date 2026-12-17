@@ -1,7 +1,7 @@
 import type { StatusChange } from "@defworker/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Database } from "../database";
-import { agencies, checks, clients, incidents, sites } from "../schema";
+import { agencies, agencyMembers, checks, clients, incidents, notifications, sites, users } from "../schema";
 import { createTestDb } from "../testing/create-test-db";
 import { createCheckRepository } from "./check-repository";
 
@@ -155,5 +155,33 @@ describe("check repository", () => {
 
     await expect(db.insert(checks).values({ siteId, checkedAt: now, outcome: "down", failure: null, responseMs: 1 })).rejects.toThrow();
     await expect(db.insert(checks).values({ siteId, checkedAt: now, outcome: "up", failure: "timeout", responseMs: 1 })).rejects.toThrow();
+  });
+
+  it("queues an email for every agency member when an incident opens and when it ends", async () => {
+    const siteId = await addSite("https://due.example/", now);
+    const members = await db.insert(users).values([{ email: "owner@northlane.studio", passwordHash: "h" }, { email: "dev@northlane.studio", passwordHash: "h" }]).returning({ id: users.id });
+    await db.insert(agencyMembers).values(members.map(({ id }, index) => ({ agencyId, userId: id, role: index === 0 ? ("owner" as const) : ("member" as const) })));
+    const repo = createCheckRepository(db);
+
+    await repo.saveBatch([
+      {
+        check: { siteId, checkedAt: now, outcome: "down", failure: "timeout", statusCode: null, responseMs: 10_000 },
+        change: { state: { status: "down", failingSince: now, cause: "timeout" }, event: { type: "opened", startedAt: now, cause: "timeout" }, recheckSoon: false },
+      },
+    ]);
+    await repo.saveBatch([
+      {
+        check: { siteId, checkedAt: minutesFromNow(2), outcome: "up", statusCode: 200, responseMs: 100 },
+        change: { state: { status: "up" }, event: { type: "resolved", resolvedAt: minutesFromNow(1) }, recheckSoon: false },
+      },
+    ]);
+
+    const queued = await db.select({ kind: notifications.kind, recipient: notifications.recipient }).from(notifications);
+    expect(queued.map((row) => `${row.kind} ${row.recipient}`).sort()).toEqual([
+      "incident_opened dev@northlane.studio",
+      "incident_opened owner@northlane.studio",
+      "incident_resolved dev@northlane.studio",
+      "incident_resolved owner@northlane.studio",
+    ]);
   });
 });
