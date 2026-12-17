@@ -36,4 +36,6 @@ export function pastIncident(now: Date, [daysAgo, minutes, cause]: [number, numb
 }
 
 export const DEMO_HISTORY_DAYS = 30;
+// Every minute, so a visitor sees the check strip fill up and move while they look.
+export const DEMO_CHECK_INTERVAL_SECONDS = 60;
 export const demoSitesCreatedAt = (now: Date) => new Date(now.getTime() - DEMO_HISTORY_DAYS * DAY);

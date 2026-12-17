@@ -1,6 +1,8 @@
 import type { CheckFailure } from "./checks/http-check";
 import type { SiteStatus } from "./incidents/site-status";
 
+export const RECENT_CHECKS = 30;
+
 export interface LastCheck {
   checkedAt: Date;
   outcome: "up" | "down";
@@ -14,6 +16,8 @@ export interface SiteHealth {
   status: SiteStatus;
   monitoredSince: Date;
   lastCheck: LastCheck | null;
+  // Up to RECENT_CHECKS, oldest first, so the newest is drawn on the right.
+  recentChecks: LastCheck[];
 }
 
 export interface IncidentRecord {

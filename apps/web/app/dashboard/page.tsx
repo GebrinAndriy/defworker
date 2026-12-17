@@ -5,14 +5,17 @@ import Link from "next/link";
 import { requireAccount } from "@/lib/auth/current-account";
 import { getDb } from "@/lib/db";
 import { siteOverview, uptimeWindowStart, type SiteOverview } from "@/lib/monitoring/site-overview";
+import { Brand } from "../components/brand";
+import { signOutAction } from "./actions";
 import { AddClientForm } from "./add-client-form";
 import { AddSiteForm } from "./add-site-form";
-import { AppHeader } from "./app-header";
+import { boardSites, openIncidents } from "./board";
 import { IncidentList } from "./incident-list";
-import { SiteList } from "./site-list";
+import { Sidebar } from "./sidebar";
+import { SiteBoard } from "./site-board";
 import { TelegramChats } from "./telegram-chats";
 
-export const metadata: Metadata = { title: "Dashboard: DefWorker" };
+export const metadata: Metadata = { title: "Sites: DefWorker" };
 
 export default async function DashboardPage() {
   const account = await requireAccount();
@@ -27,17 +30,27 @@ export default async function DashboardPage() {
     createTelegramChatRepository(db).listByAgency(account.agency.id),
   ]);
   const overviews = new Map<string, SiteOverview>(health.map((site) => [site.siteId, siteOverview(site, incidents, now)]));
-  const downNow = health.filter((site) => site.status === "down").length;
+  const open = openIncidents(incidents);
   const readOnly = account.agency.isDemo;
 
   return (
-    <>
-      <AppHeader account={account} />
-      <main className="app__main">
+    <div className="app">
+      <Sidebar account={account} clients={clients} sites={sites} openIncidents={open.length} />
+
+      <main className="main">
+        <div className="mobile-head">
+          <Brand href="/dashboard" />
+          <form action={signOutAction}>
+            <button className="btn btn--ghost btn--small" type="submit">
+              {readOnly ? "Leave the demo" : "Sign out"}
+            </button>
+          </form>
+        </div>
+
         {readOnly ? (
           <div className="demo-note" role="note">
             <p>
-              <b>This is a demo agency.</b> The checks are real and run every few minutes, but nothing here can be changed.
+              <b>This is a demo agency.</b> The checks are real and run every minute. Click a site to see its response time and history.
             </p>
             <Link className="btn btn--primary btn--small" href="/sign-up">
               Watch your own sites
@@ -45,39 +58,26 @@ export default async function DashboardPage() {
           </div>
         ) : null}
 
-        <div className="app__title">
+        <header className="top" id="sites">
           <h1>Sites</h1>
           {readOnly ? null : (
-            <p>
-              {sites.length} of {FREE_PLAN_SITE_LIMIT} sites on the free plan
-            </p>
+            <>
+              <p className="top__meta">
+                {sites.length} of {FREE_PLAN_SITE_LIMIT} on the free plan
+              </p>
+              <a className="btn btn--primary" href="#add">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 3v10M3 8h10" />
+                </svg>
+                Add site
+              </a>
+            </>
           )}
-        </div>
+        </header>
 
-        <dl className="stats">
-          <div>
-            <dt>Sites watched</dt>
-            <dd>{sites.length}</dd>
-          </div>
-          <div>
-            <dt>Down now</dt>
-            <dd className={downNow > 0 ? "is-down" : undefined}>{downNow}</dd>
-          </div>
-          <div>
-            <dt>Incidents, 30 days</dt>
-            <dd>{incidents.length}</dd>
-          </div>
-        </dl>
+        <SiteBoard sites={boardSites(clients, sites, overviews, incidents)} incidents={open} readOnly={readOnly} />
 
-        <section className="panel" aria-labelledby="sites-title">
-          <header className="panel__head">
-            <h2 id="sites-title">Clients and sites</h2>
-            <p>Uptime over the last 30 days</p>
-          </header>
-          <SiteList clients={clients} sites={sites} overviews={overviews} readOnly={readOnly} />
-        </section>
-
-        <section className="panel" aria-labelledby="incidents-title">
+        <section className="panel" id="incidents" aria-labelledby="incidents-title">
           <header className="panel__head">
             <h2 id="incidents-title">Incidents</h2>
             <p>Last 30 days</p>
@@ -86,7 +86,7 @@ export default async function DashboardPage() {
         </section>
 
         <div className="grid-2">
-          <section className="panel" aria-labelledby="telegram-title">
+          <section className="panel" id="alerts" aria-labelledby="telegram-title">
             <header className="panel__head">
               <h2 id="telegram-title">Telegram alerts</h2>
             </header>
@@ -96,7 +96,7 @@ export default async function DashboardPage() {
           </section>
 
           {readOnly ? null : (
-            <section className="panel" aria-labelledby="add-title">
+            <section className="panel" id="add" aria-labelledby="add-title">
               <header className="panel__head">
                 <h2 id="add-title">Add</h2>
               </header>
@@ -112,6 +112,6 @@ export default async function DashboardPage() {
           )}
         </div>
       </main>
-    </>
+    </div>
   );
 }

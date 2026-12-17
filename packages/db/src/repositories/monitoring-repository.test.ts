@@ -1,3 +1,4 @@
+import { RECENT_CHECKS } from "@defworker/core";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Database } from "../database";
@@ -51,8 +52,26 @@ describe("monitoring repository", () => {
       status: "suspected",
       monitoredSince: minutesAgo(600),
       lastCheck: { checkedAt: minutesAgo(1), outcome: "down", failure: "timeout", statusCode: null, responseMs: 10_000 },
+      recentChecks: [
+        { checkedAt: minutesAgo(6), outcome: "up", failure: null, statusCode: 200, responseMs: 210 },
+        { checkedAt: minutesAgo(1), outcome: "down", failure: "timeout", statusCode: null, responseMs: 10_000 },
+      ],
     });
-    expect(health.find((site) => site.siteId === fresh)).toMatchObject({ status: "up", lastCheck: null });
+    expect(health.find((site) => site.siteId === fresh)).toMatchObject({ status: "up", lastCheck: null, recentChecks: [] });
+  });
+
+  it("keeps only the newest checks of each site, oldest first", async () => {
+    const owner = await addAgency("northlane");
+    const siteId = await addSite(owner, "shop");
+    await db.insert(checks).values(
+      Array.from({ length: RECENT_CHECKS + 5 }, (_, i) => ({ siteId, checkedAt: minutesAgo(i * 5), outcome: "up" as const, statusCode: 200, responseMs: i })),
+    );
+
+    const [site] = await createMonitoringRepository(db).healthByAgency(owner.agencyId);
+
+    expect(site!.recentChecks).toHaveLength(RECENT_CHECKS);
+    expect(site!.recentChecks.at(0)!.checkedAt).toEqual(minutesAgo((RECENT_CHECKS - 1) * 5));
+    expect(site!.lastCheck!.checkedAt).toEqual(now);
   });
 
   it("lists open incidents and those resolved since a time, newest first", async () => {

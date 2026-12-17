@@ -271,3 +271,13 @@ alerts, as nobody is behind its addresses.
 
 `npm run db:seed-demo` creates it once with a month of past incidents and does nothing on a second
 run, so it is safe to run against any database.
+
+## The site board: one query for the check history, one client component for the interaction
+Each row shows the site's last 30 checks. They come from one query with a lateral join: for every
+site of the agency, Postgres reads its newest 30 rows straight from the `(site_id, checked_at desc)`
+index, so the cost stays the same however long the check history grows.
+
+The page stays a server component that loads everything; the table, its filters, the search, the
+incident timer and the site drawer are one client component, because they react to clicks without
+another round trip. Dates and causes are turned into text on the server, so the client bundle does
+not carry the formatting code.

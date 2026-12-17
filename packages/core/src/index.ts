@@ -11,7 +11,7 @@ export { EmailTakenError, normalizeEmail } from "./auth/user";
 export type { PasswordHasher, UserCredentials, UserRepository } from "./auth/user";
 export { FULL_UPTIME_BP, formatUptime, uptimeBasisPoints } from "./uptime";
 export type { Outage } from "./uptime";
-export type { IncidentRecord, LastCheck, MonitoringRepository, SiteHealth } from "./monitoring";
+export { RECENT_CHECKS, type IncidentRecord, type LastCheck, type MonitoringRepository, type SiteHealth } from "./monitoring";
 export { DEFAULT_CHECK_INTERVAL_SECONDS, FREE_PLAN_SITE_LIMIT, MAX_NAME_LENGTH, addSite } from "./site";
 export type { AddSiteInput, AddSiteResult, Client, ClientRepository, CreateSiteResult, NewSite, Site, SiteRepository } from "./site";
 export { MAX_SITE_URL_LENGTH, normalizeSiteUrl } from "./site-url";
