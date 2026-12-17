@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { FULL_UPTIME_BP, formatUptime, uptimeBasisPoints } from "./uptime";
 
 const checks = (passed: number, failed: number) => [
-  ...Array.from({ length: passed }, () => ({ ok: true })),
-  ...Array.from({ length: failed }, () => ({ ok: false })),
+  ...Array.from({ length: passed }, () => ({ outcome: "up" as const })),
+  ...Array.from({ length: failed }, () => ({ outcome: "down" as const })),
 ];
 
 describe("uptimeBasisPoints", () => {
