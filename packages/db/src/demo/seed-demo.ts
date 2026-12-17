@@ -1,8 +1,7 @@
-import { DEFAULT_CHECK_INTERVAL_SECONDS } from "@defworker/core";
 import { eq } from "drizzle-orm";
 import type { Database } from "../database";
 import { agencies, agencyMembers, clients, incidents, sites, users } from "../schema";
-import { DEMO_AGENCY, DEMO_CLIENTS, DEMO_USER, demoSitesCreatedAt, pastIncident } from "./demo-data";
+import { DEMO_AGENCY, DEMO_CHECK_INTERVAL_SECONDS, DEMO_CLIENTS, DEMO_USER, demoSitesCreatedAt, pastIncident } from "./demo-data";
 
 // Creates the demo agency once; running it again changes nothing, so it is safe in any environment.
 export async function seedDemo(db: Database, now: Date): Promise<"created" | "exists"> {
@@ -27,7 +26,7 @@ export async function seedDemo(db: Database, now: Date): Promise<"created" | "ex
             clientId: client.id,
             name: demoSite.name,
             url: demoSite.url,
-            checkIntervalSeconds: DEFAULT_CHECK_INTERVAL_SECONDS,
+            checkIntervalSeconds: DEMO_CHECK_INTERVAL_SECONDS,
             createdAt: demoSitesCreatedAt(now),
           })
           .returning({ id: sites.id });

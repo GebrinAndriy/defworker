@@ -1,6 +1,6 @@
 import type { IncidentRecord, SiteHealth } from "@defworker/core";
 import { describe, expect, it } from "vitest";
-import { siteOverview } from "./site-overview";
+import { formatResponse, siteOverview } from "./site-overview";
 
 const now = new Date("2026-12-17T12:00:00Z");
 const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 60 * 60_000);
@@ -10,6 +10,7 @@ const health = (overrides: Partial<SiteHealth> = {}): SiteHealth => ({
   status: "up",
   monitoredSince: hoursAgo(24 * 60),
   lastCheck: { checkedAt: hoursAgo(0), outcome: "up", failure: null, statusCode: 200, responseMs: 244 },
+  recentChecks: [{ checkedAt: hoursAgo(0), outcome: "up", failure: null, statusCode: 200, responseMs: 244 }],
   ...overrides,
 });
 
@@ -24,7 +25,15 @@ const incident = (siteId: string, startHoursAgo: number, endHoursAgo: number | n
 
 describe("siteOverview", () => {
   it("shows a healthy site with its last answer and full uptime", () => {
-    expect(siteOverview(health(), [], now)).toEqual({ status: "up", statusLabel: "Up", lastCheck: "HTTP 200 in 244 ms", uptime: "100%" });
+    expect(siteOverview(health(), [], now)).toEqual({
+      status: "up",
+      statusLabel: "Up",
+      lastCheck: "HTTP 200 in 244 ms",
+      response: "244 ms",
+      uptime: "100%",
+      checks: ["up"],
+      responseTimes: [244],
+    });
   });
 
   it("waits for the first check before showing uptime", () => {
@@ -49,5 +58,25 @@ describe("siteOverview", () => {
     const added = health({ monitoredSince: hoursAgo(10) });
 
     expect(siteOverview(added, [incident("shop", 1, null)], now).uptime).toBe("90.00%");
+  });
+
+  it("marks each recent check up, slow or down and keeps the response times of the answered ones", () => {
+    const checked = (outcome: "up" | "down", responseMs: number) => ({ checkedAt: now, outcome, failure: outcome === "up" ? null : ("timeout" as const), statusCode: outcome === "up" ? 200 : null, responseMs });
+    const overview = siteOverview(health({ recentChecks: [checked("up", 300), checked("up", 2400), checked("down", 10_000)] }), [], now);
+
+    expect(overview.checks).toEqual(["up", "slow", "down"]);
+    expect(overview.responseTimes).toEqual([300, 2400, null]);
+  });
+});
+
+describe("formatResponse", () => {
+  const check = { checkedAt: now, failure: null, statusCode: 200 };
+
+  it("shows milliseconds, seconds past one second, and the status code of an error", () => {
+    expect(formatResponse({ ...check, outcome: "up", responseMs: 182 })).toBe("182 ms");
+    expect(formatResponse({ ...check, outcome: "up", responseMs: 2400 })).toBe("2.4 s");
+    expect(formatResponse({ ...check, outcome: "down", failure: "http_status", statusCode: 502, responseMs: 90 })).toBe("502");
+    expect(formatResponse({ ...check, outcome: "down", failure: "timeout", statusCode: null, responseMs: 10_000 })).toBe("Failed");
+    expect(formatResponse(null)).toBe("–");
   });
 });
