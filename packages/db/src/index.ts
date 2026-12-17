@@ -1,3 +1,4 @@
+export { createDatabase } from "./client";
 export type { Database } from "./database";
 export { createAgencyRepository } from "./repositories/agency-repository";
 export { createOwnerAccountRepository } from "./repositories/owner-account-repository";

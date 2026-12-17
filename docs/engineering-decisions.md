@@ -72,3 +72,15 @@ Confirming a sign-up creates the user, the agency and the owner row in `agency_m
 If any insert fails, none of them stays, so there is never a user without an agency. The agency
 address is made from its name (`Harbour & Co` becomes `harbour-and-co`); if another agency took it
 while the email was unread, a short random ending is added instead of failing the sign-up.
+
+## The email link opens a page with a button
+The link in the sign-up email opens a page, and the account is created only when the button on it
+is pressed. Mail scanners and link previews open links on their own; if opening the link created
+the account, a scanner could use up the one-time link before the person sees it. The page also
+sends no referrer, so the token does not leak to other sites.
+
+## Each app keeps its own env file
+The web app reads `apps/web/.env.local`, as Next.js expects, and the database scripts read the root
+`.env.local`. Variables are checked with Zod the first time they are needed, not at import, so
+`next build` and the tests run without real secrets. The database client turns off prepared
+statements because Neon's connection pooler does not support them.
