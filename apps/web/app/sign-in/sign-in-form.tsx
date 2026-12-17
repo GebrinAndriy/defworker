@@ -10,16 +10,23 @@ export function SignInForm() {
   const failed = state.status === "failed";
 
   return (
-    <form action={formAction} noValidate>
-      <label htmlFor="email">Email</label>
-      <input id="email" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={failed ? state.email : undefined} />
+    <form className="auth__form" action={formAction} noValidate>
+      <div className="field">
+        <label htmlFor="email">Email</label>
+        <input id="email" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={failed ? state.email : undefined} />
+      </div>
+      <div className="field">
+        <label htmlFor="password">Password</label>
+        <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={200} />
+      </div>
 
-      <label htmlFor="password">Password</label>
-      <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={200} />
+      {failed ? (
+        <p className="alert" role="alert">
+          {state.message}
+        </p>
+      ) : null}
 
-      {failed ? <p role="alert">{state.message}</p> : null}
-
-      <button type="submit" disabled={pending}>
+      <button className="btn btn--primary" type="submit" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
     </form>

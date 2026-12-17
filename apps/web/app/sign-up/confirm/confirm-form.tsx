@@ -11,30 +11,30 @@ export function ConfirmForm({ token }: { token: string }) {
 
   if (state.status === "confirmed") {
     return (
-      <p role="status">
+      <p className="notice" role="status">
         Your account is ready. Your agency&apos;s address is <strong>{state.agencySlug}</strong>. <Link href="/sign-in">Sign in</Link>
       </p>
     );
   }
   if (state.status === "invalid") {
     return (
-      <p role="alert">
+      <p className="alert" role="alert">
         This link has expired or was already used. <Link href="/sign-up">Sign up again</Link>
       </p>
     );
   }
   if (state.status === "email_taken") {
     return (
-      <p role="alert">
+      <p className="alert" role="alert">
         This email already has an account. <Link href="/sign-in">Sign in</Link>
       </p>
     );
   }
 
   return (
-    <form action={formAction}>
+    <form className="auth__form" action={formAction}>
       <input type="hidden" name="token" value={token} />
-      <button type="submit" disabled={pending}>
+      <button className="btn btn--primary" type="submit" disabled={pending}>
         {pending ? "Creating your account…" : "Create my account"}
       </button>
     </form>

@@ -11,7 +11,7 @@ export function SignUpForm() {
 
   if (state.status === "sent") {
     return (
-      <p role="status">
+      <p className="notice" role="status">
         Check {state.email}. We sent a link that finishes creating your account. It works once and expires in 24 hours.
       </p>
     );
@@ -21,22 +21,32 @@ export function SignUpForm() {
   const errors = state.status === "invalid" ? state.errors : {};
 
   return (
-    <form action={formAction} noValidate>
-      <label htmlFor="agencyName">Agency name</label>
-      <input id="agencyName" name="agencyName" autoComplete="organization" required maxLength={80} defaultValue={values?.agencyName} aria-invalid={Boolean(errors.agencyName)} aria-describedby="agencyName-error" />
-      <p id="agencyName-error">{errors.agencyName}</p>
+    <form className="auth__form" action={formAction} noValidate>
+      <div className="field">
+        <label htmlFor="agencyName">Agency name</label>
+        <input id="agencyName" name="agencyName" autoComplete="organization" required maxLength={80} defaultValue={values?.agencyName} aria-invalid={Boolean(errors.agencyName)} aria-describedby="agencyName-error" />
+        <p className="field__hint" id="agencyName-error">{errors.agencyName}</p>
+      </div>
 
-      <label htmlFor="email">Work email</label>
-      <input id="email" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={values?.email} aria-invalid={Boolean(errors.email)} aria-describedby="email-error" />
-      <p id="email-error">{errors.email}</p>
+      <div className="field">
+        <label htmlFor="email">Work email</label>
+        <input id="email" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={values?.email} aria-invalid={Boolean(errors.email)} aria-describedby="email-error" />
+        <p className="field__hint" id="email-error">{errors.email}</p>
+      </div>
 
-      <label htmlFor="password">Password</label>
-      <input id="password" name="password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} maxLength={200} aria-invalid={Boolean(errors.password)} aria-describedby="password-error" />
-      <p id="password-error">{errors.password ?? `At least ${MIN_PASSWORD_LENGTH} characters.`}</p>
+      <div className="field">
+        <label htmlFor="password">Password</label>
+        <input id="password" name="password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} maxLength={200} aria-invalid={Boolean(errors.password)} aria-describedby="password-error" />
+        <p className="field__hint" id="password-error">{errors.password ?? `At least ${MIN_PASSWORD_LENGTH} characters.`}</p>
+      </div>
 
-      {state.status === "send_failed" ? <p role="alert">We could not send the email. Please try again in a minute.</p> : null}
+      {state.status === "send_failed" ? (
+        <p className="alert" role="alert">
+          We could not send the email. Please try again in a minute.
+        </p>
+      ) : null}
 
-      <button type="submit" disabled={pending}>
+      <button className="btn btn--primary" type="submit" disabled={pending}>
         {pending ? "Sending the link…" : "Create account"}
       </button>
     </form>

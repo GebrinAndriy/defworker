@@ -10,46 +10,53 @@ interface SiteListProps {
 }
 
 export function SiteList({ clients, sites, overviews, readOnly }: SiteListProps) {
-  if (clients.length === 0) return <p>Add your first client, then the sites you look after for them.</p>;
+  if (clients.length === 0) return <p className="panel__empty">Add your first client, then the sites you look after for them.</p>;
 
   return (
-    <ul>
+    <div>
       {clients.map((client) => {
         const clientSites = sites.filter((site) => site.clientId === client.id);
         return (
-          <li key={client.id}>
-            <h3>{client.name}</h3>
+          <div className="client" key={client.id}>
+            <h3 className="client__name">
+              {client.name} <span>{clientSites.length === 1 ? "1 site" : `${clientSites.length} sites`}</span>
+            </h3>
             {clientSites.length === 0 ? (
-              <p>No sites yet.</p>
+              <p className="client__empty">No sites yet.</p>
             ) : (
-              <ul>
-                {clientSites.map((site) => {
-                  const overview = overviews.get(site.id);
-                  return (
-                    <li key={site.id}>
-                      <strong>{site.name}</strong> <span>{site.url}</span>
-                      {overview ? (
-                        <p>
-                          <span data-status={overview.status}>{overview.statusLabel}</span> · <span>{overview.lastCheck}</span>
-                          {overview.uptime ? <span> · {overview.uptime} uptime, 30 days</span> : null}
-                        </p>
-                      ) : null}
-                      {readOnly ? null : (
-                        <form action={removeSiteAction}>
-                          <input type="hidden" name="siteId" value={site.id} />
-                          <button type="submit" aria-label={`Remove ${site.name}`}>
-                            Remove
-                          </button>
-                        </form>
-                      )}
-                    </li>
-                  );
-                })}
+              <ul className="sites">
+                {clientSites.map((site) => (
+                  <SiteRow key={site.id} site={site} overview={overviews.get(site.id)} readOnly={readOnly} />
+                ))}
               </ul>
             )}
-          </li>
+          </div>
         );
       })}
-    </ul>
+    </div>
+  );
+}
+
+function SiteRow({ site, overview, readOnly }: { site: Site; overview: SiteOverview | undefined; readOnly: boolean }) {
+  return (
+    <li className="site-row">
+      <div className="site-row__name">
+        <b>{site.name}</b>
+        <a href={site.url} target="_blank" rel="noreferrer">
+          {site.url}
+        </a>
+      </div>
+      {overview ? <span className={`chip chip--${overview.status}`}>{overview.statusLabel}</span> : <span />}
+      <span className="site-row__check">{overview?.lastCheck}</span>
+      <span className="site-row__uptime mono">{overview?.uptime ?? "–"}</span>
+      {readOnly ? null : (
+        <form action={removeSiteAction}>
+          <input type="hidden" name="siteId" value={site.id} />
+          <button className="btn btn--quiet" type="submit" aria-label={`Remove ${site.name}`}>
+            Remove
+          </button>
+        </form>
+      )}
+    </li>
   );
 }
