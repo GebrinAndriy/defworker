@@ -2,7 +2,9 @@ import type { ConnectedChat } from "@defworker/core";
 import { ConnectTelegram } from "./connect-telegram";
 import { disconnectTelegramAction } from "./telegram-actions";
 
-export function TelegramChats({ chats }: { chats: ConnectedChat[] }) {
+export function TelegramChats({ chats, readOnly }: { chats: ConnectedChat[]; readOnly: boolean }) {
+  if (readOnly) return <p>Agencies connect their Telegram chats here and get an alert when a site goes down and when it is back.</p>;
+
   return (
     <>
       {chats.length === 0 ? (

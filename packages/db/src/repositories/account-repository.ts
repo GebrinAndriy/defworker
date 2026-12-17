@@ -12,7 +12,7 @@ export function createAccountRepository(db: Database): AccountRepository {
           userId: users.id,
           email: users.email,
           role: agencyMembers.role,
-          agency: { id: agencies.id, name: agencies.name, slug: agencies.slug },
+          agency: { id: agencies.id, name: agencies.name, slug: agencies.slug, isDemo: agencies.isDemo },
         })
         .from(agencyMembers)
         .innerJoin(users, eq(users.id, agencyMembers.userId))
@@ -21,6 +21,17 @@ export function createAccountRepository(db: Database): AccountRepository {
         .orderBy(asc(agencyMembers.createdAt))
         .limit(1);
       return row ?? null;
+    },
+
+    async findDemoUserId() {
+      const [row] = await db
+        .select({ userId: agencyMembers.userId })
+        .from(agencyMembers)
+        .innerJoin(agencies, eq(agencies.id, agencyMembers.agencyId))
+        .where(eq(agencies.isDemo, true))
+        .orderBy(asc(agencyMembers.createdAt))
+        .limit(1);
+      return row?.userId ?? null;
     },
   };
 }

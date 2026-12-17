@@ -1,13 +1,17 @@
 import { RECHECK_SECONDS, type CheckRepository, type NotificationKind } from "@defworker/core";
 import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import type { Database } from "../database";
-import { agencyMembers, checks, incidents, notifications, sites, telegramChats, users } from "../schema";
+import { agencies, agencyMembers, checks, incidents, notifications, sites, telegramChats, users } from "../schema";
 import { fromSiteState, toSiteState } from "./site-state-columns";
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
-// Everyone in the site's agency gets an email, and every Telegram chat the agency connected gets a message.
+// Everyone in the site's agency gets an email and every chat it connected gets a message. The demo
+// agency is skipped: its incidents are real, but nobody is behind its addresses.
 async function queueNotifications(tx: Transaction, siteId: string, incidentId: string, kind: NotificationKind) {
+  const [site] = await tx.select({ isDemo: agencies.isDemo }).from(sites).innerJoin(agencies, eq(agencies.id, sites.agencyId)).where(eq(sites.id, siteId));
+  if (!site || site.isDemo) return;
+
   const [members, chats] = await Promise.all([
     tx
       .select({ email: users.email })

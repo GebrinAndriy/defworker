@@ -4,9 +4,11 @@ export interface Account {
   userId: string;
   email: string;
   role: MemberRole;
-  agency: { id: string; name: string; slug: string };
+  // A demo agency is shared by every visitor, so nothing in it can be changed.
+  agency: { id: string; name: string; slug: string; isDemo: boolean };
 }
 
 export interface AccountRepository {
   findByUserId(userId: string): Promise<Account | null>;
+  findDemoUserId(): Promise<string | null>;
 }

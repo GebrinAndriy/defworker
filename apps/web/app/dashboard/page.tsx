@@ -1,6 +1,7 @@
 import { FREE_PLAN_SITE_LIMIT } from "@defworker/core";
 import { createClientRepository, createMonitoringRepository, createSiteRepository, createTelegramChatRepository } from "@defworker/db";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireAccount } from "@/lib/auth/current-account";
 import { getDb } from "@/lib/db";
 import { siteOverview, uptimeWindowStart, type SiteOverview } from "@/lib/monitoring/site-overview";
@@ -32,7 +33,13 @@ export default async function DashboardPage() {
     <main>
       <header>
         <h1>{account.agency.name}</h1>
-        <p>Signed in as {account.email}</p>
+        {account.agency.isDemo ? (
+          <p role="note">
+            You are looking at a demo agency with real checks running every few minutes. It is read-only: <Link href="/sign-up">create an account</Link> to watch your own sites.
+          </p>
+        ) : (
+          <p>Signed in as {account.email}</p>
+        )}
         <form action={signOutAction}>
           <button type="submit">Sign out</button>
         </form>
@@ -40,10 +47,12 @@ export default async function DashboardPage() {
 
       <section aria-labelledby="sites-title">
         <h2 id="sites-title">Clients and sites</h2>
-        <p>
-          {sites.length} of {FREE_PLAN_SITE_LIMIT} sites on the free plan
-        </p>
-        <SiteList clients={clients} sites={sites} overviews={overviews} />
+        {account.agency.isDemo ? null : (
+          <p>
+            {sites.length} of {FREE_PLAN_SITE_LIMIT} sites on the free plan
+          </p>
+        )}
+        <SiteList clients={clients} sites={sites} overviews={overviews} readOnly={account.agency.isDemo} />
       </section>
 
       <section aria-labelledby="incidents-title">
@@ -53,13 +62,15 @@ export default async function DashboardPage() {
 
       <section aria-labelledby="telegram-title">
         <h2 id="telegram-title">Telegram alerts</h2>
-        <TelegramChats chats={telegramChats} />
+        <TelegramChats chats={telegramChats} readOnly={account.agency.isDemo} />
       </section>
 
-      <section aria-label="Add">
-        <AddClientForm />
-        {clients.length === 0 ? null : atLimit ? <p>You use all {FREE_PLAN_SITE_LIMIT} free sites. Remove one to add another.</p> : <AddSiteForm clients={clients} />}
-      </section>
+      {account.agency.isDemo ? null : (
+        <section aria-label="Add">
+          <AddClientForm />
+          {clients.length === 0 ? null : atLimit ? <p>You use all {FREE_PLAN_SITE_LIMIT} free sites. Remove one to add another.</p> : <AddSiteForm clients={clients} />}
+        </section>
+      )}
     </main>
   );
 }

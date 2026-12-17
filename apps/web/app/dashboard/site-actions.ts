@@ -4,6 +4,7 @@ import { addSite, type AddSiteResult } from "@defworker/core";
 import { createClientRepository, createSiteRepository } from "@defworker/db";
 import { refresh } from "next/cache";
 import { requireAccount } from "@/lib/auth/current-account";
+import { DEMO_READ_ONLY } from "@/lib/auth/demo";
 import { getDb } from "@/lib/db";
 import { resolveHost } from "@/lib/net/resolve-host";
 import { clientFormSchema, siteFormSchema, siteIdSchema } from "@/lib/sites/schemas";
@@ -31,6 +32,7 @@ export async function addClientAction(_previous: ClientFormState, formData: Form
   // Every action checks the session itself: it can be called directly, not only from the page.
   const account = await requireAccount();
   const name = field(formData, "name");
+  if (account.agency.isDemo) return { status: "error", message: DEMO_READ_ONLY, name };
   const parsed = clientFormSchema.safeParse({ name });
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the name", name };
 
@@ -42,6 +44,7 @@ export async function addClientAction(_previous: ClientFormState, formData: Form
 export async function addSiteAction(_previous: SiteFormState, formData: FormData): Promise<SiteFormState> {
   const account = await requireAccount();
   const values = { clientId: field(formData, "clientId"), url: field(formData, "url"), name: field(formData, "name") };
+  if (account.agency.isDemo) return { status: "error", message: DEMO_READ_ONLY, values };
   const parsed = siteFormSchema.safeParse(values);
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the form", values };
 
@@ -54,7 +57,7 @@ export async function addSiteAction(_previous: SiteFormState, formData: FormData
 export async function removeSiteAction(formData: FormData): Promise<void> {
   const account = await requireAccount();
   const siteId = siteIdSchema.safeParse(formData.get("siteId"));
-  if (!siteId.success) return;
+  if (!siteId.success || account.agency.isDemo) return;
 
   await createSiteRepository(getDb()).deleteInAgency(account.agency.id, siteId.data);
   refresh();
