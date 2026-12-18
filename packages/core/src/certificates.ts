@@ -1,3 +1,5 @@
+import type { CertificateAlertKind } from "./notifications/notification-repository";
+
 export const CERTIFICATE_WARNING_DAYS = 14;
 export const CERTIFICATE_RECHECK_HOURS = 20;
 const DAY_MS = 24 * 60 * 60_000;
@@ -17,6 +19,14 @@ export function certificateStatus(expiresAt: Date | null, now: Date): Certificat
   return { state: daysLeft <= CERTIFICATE_WARNING_DAYS ? "soon" : "ok", daysLeft };
 }
 
+// One alert when the certificate enters the warning window and one when it expires: the outbox keeps one row per expiry date.
+export function certificateAlert(expiresAt: Date | null, now: Date): CertificateAlertKind | null {
+  const { state } = certificateStatus(expiresAt, now);
+  if (state === "soon") return "certificate_expiring";
+  if (state === "expired") return "certificate_expired";
+  return null;
+}
+
 export interface CertificateTarget {
   siteId: string;
   url: string;
@@ -25,7 +35,8 @@ export interface CertificateTarget {
 export interface CertificateRepository {
   // https sites never checked or checked before `checkedBefore`, oldest first.
   dueForCheck(checkedBefore: Date, limit: number): Promise<CertificateTarget[]>;
-  save(siteId: string, expiresAt: Date | null, checkedAt: Date): Promise<void>;
+  // Saves the date and, when `alert` is set, queues it for the agency unless it was queued for this date before.
+  save(siteId: string, expiresAt: Date | null, checkedAt: Date, alert: CertificateAlertKind | null): Promise<void>;
 }
 
 export type ReadCertificate = (url: string) => Promise<Date | null>;
@@ -45,7 +56,8 @@ export async function runCertificateChecks({ certificates, read, now }: RunDeps,
       const target = due[next++]!;
       // One unreadable site must not stop the rest: it is saved as unknown and tried again tomorrow.
       const expiresAt = await read(target.url).catch(() => null);
-      await certificates.save(target.siteId, expiresAt, now());
+      const checkedAt = now();
+      await certificates.save(target.siteId, expiresAt, checkedAt, certificateAlert(expiresAt, checkedAt));
     }
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, due.length) }, worker));

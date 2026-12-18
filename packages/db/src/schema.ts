@@ -165,9 +165,10 @@ export const notifications = pgTable(
   "notifications",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    incidentId: uuid("incident_id")
-      .notNull()
-      .references(() => incidents.id, { onDelete: "cascade" }),
+    // An incident alert points at its incident; a certificate alert at its site and the expiry date it warns about.
+    incidentId: uuid("incident_id").references(() => incidents.id, { onDelete: "cascade" }),
+    siteId: uuid("site_id").references(() => sites.id, { onDelete: "cascade" }),
+    certExpiresAt: timestamp("cert_expires_at", { withTimezone: true }),
     kind: notificationKind("kind").notNull(),
     // The default keeps a Worker deployed before channels existed working until it is replaced.
     channel: notificationChannel("channel").notNull().default("email"),
@@ -180,6 +181,8 @@ export const notifications = pgTable(
   },
   (table) => [
     unique("notifications_once_per_recipient").on(table.incidentId, table.kind, table.channel, table.recipient),
+    uniqueIndex("notifications_certificate_once").on(table.siteId, table.certExpiresAt, table.kind, table.channel, table.recipient).where(sql`${table.siteId} IS NOT NULL`),
+    check("notifications_subject", sql`(${table.incidentId} IS NULL) = (${table.siteId} IS NOT NULL AND ${table.certExpiresAt} IS NOT NULL)`),
     index("notifications_pending_idx").on(table.nextAttemptAt).where(sql`${table.sentAt} IS NULL`),
   ],
 );

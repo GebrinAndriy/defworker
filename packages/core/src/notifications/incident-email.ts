@@ -1,6 +1,6 @@
 import type { CheckFailure } from "../checks/http-check";
 import type { EmailMessage } from "./email-message";
-import type { PendingNotification } from "./notification-repository";
+import type { IncidentNotification } from "./notification-repository";
 
 const CAUSES: Record<CheckFailure, string> = {
   invalid: "its address is not a valid web address",
@@ -30,7 +30,7 @@ export function formatUtcMinute(date: Date): string {
   return `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
 }
 
-export function incidentEmail(notification: PendingNotification): EmailMessage {
+export function incidentEmail(notification: IncidentNotification): EmailMessage {
   const { recipient, siteName, siteUrl, startedAt, cause } = notification;
 
   if (notification.kind === "incident_opened") {

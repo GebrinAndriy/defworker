@@ -37,10 +37,11 @@ export function createNotificationRepository(db: Database): NotificationReposito
           startedAt: incidents.startedAt,
           resolvedAt: incidents.resolvedAt,
           cause: incidents.cause,
+          certExpiresAt: notifications.certExpiresAt,
         })
         .from(notifications)
-        .innerJoin(incidents, eq(incidents.id, notifications.incidentId))
-        .innerJoin(sites, eq(sites.id, incidents.siteId))
+        .leftJoin(incidents, eq(incidents.id, notifications.incidentId))
+        .innerJoin(sites, eq(sites.id, sql`coalesce(${notifications.siteId}, ${incidents.siteId})`))
         .where(
           inArray(
             notifications.id,
@@ -48,10 +49,15 @@ export function createNotificationRepository(db: Database): NotificationReposito
           ),
         );
 
-      return rows.map(({ kind, resolvedAt, ...rest }): PendingNotification => {
-        if (kind === "incident_opened") return { ...rest, kind };
-        if (!resolvedAt) throw new Error(`Notification ${rest.id} is about an incident that is not resolved`);
-        return { ...rest, kind, resolvedAt };
+      return rows.map(({ kind, startedAt, resolvedAt, cause, certExpiresAt, ...base }): PendingNotification => {
+        if (kind === "certificate_expiring" || kind === "certificate_expired") {
+          if (!certExpiresAt) throw new Error(`Notification ${base.id} has no certificate date`);
+          return { ...base, kind, certExpiresAt };
+        }
+        if (!startedAt || !cause) throw new Error(`Notification ${base.id} has no incident`);
+        if (kind === "incident_opened") return { ...base, kind, startedAt, cause };
+        if (!resolvedAt) throw new Error(`Notification ${base.id} is about an incident that is not resolved`);
+        return { ...base, kind, startedAt, cause, resolvedAt };
       });
     },
 

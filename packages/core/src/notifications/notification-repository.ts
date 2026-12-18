@@ -1,6 +1,6 @@
 import type { CheckFailure } from "../checks/http-check";
 
-export const NOTIFICATION_KINDS = ["incident_opened", "incident_resolved"] as const;
+export const NOTIFICATION_KINDS = ["incident_opened", "incident_resolved", "certificate_expiring", "certificate_expired"] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 export const NOTIFICATION_CHANNELS = ["email", "telegram"] as const;
@@ -13,11 +13,20 @@ interface NotificationBase {
   recipient: string;
   siteName: string;
   siteUrl: string;
+}
+
+interface IncidentBase extends NotificationBase {
   startedAt: Date;
   cause: CheckFailure;
 }
 
-export type PendingNotification = (NotificationBase & { kind: "incident_opened" }) | (NotificationBase & { kind: "incident_resolved"; resolvedAt: Date });
+export type IncidentNotification = (IncidentBase & { kind: "incident_opened" }) | (IncidentBase & { kind: "incident_resolved"; resolvedAt: Date });
+
+export type CertificateAlertKind = "certificate_expiring" | "certificate_expired";
+
+export type CertificateNotification = NotificationBase & { kind: CertificateAlertKind; certExpiresAt: Date };
+
+export type PendingNotification = IncidentNotification | CertificateNotification;
 
 export interface NotificationRepository {
   // Leases the claimed rows for a while, so a run that dies mid-send lets a later run retry them.

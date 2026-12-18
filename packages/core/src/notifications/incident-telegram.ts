@@ -1,7 +1,7 @@
 import { describeCause, formatDuration, formatUtcMinute } from "./incident-email";
-import type { PendingNotification } from "./notification-repository";
+import type { IncidentNotification } from "./notification-repository";
 
-export function incidentTelegramText(notification: PendingNotification): string {
+export function incidentTelegramText(notification: IncidentNotification): string {
   const { siteName, siteUrl, startedAt, cause } = notification;
 
   if (notification.kind === "incident_opened") {
