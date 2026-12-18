@@ -23,6 +23,18 @@ describe("sendWithResend", () => {
     });
   });
 
+  it("passes a reply address on as reply_to", async () => {
+    let body: unknown;
+    const fakeFetch = (async (_url: string, init: RequestInit) => {
+      body = JSON.parse(String(init.body));
+      return new Response("{}");
+    }) as typeof fetch;
+
+    await sendWithResend("re_key", "hi@example.com", { ...message, replyTo: "agency@northlane.studio" }, fakeFetch);
+
+    expect(body).toMatchObject({ reply_to: "agency@northlane.studio" });
+  });
+
   it("fails loudly when Resend refuses the email", async () => {
     const fakeFetch = (async () => new Response("{}", { status: 422 })) as typeof fetch;
 

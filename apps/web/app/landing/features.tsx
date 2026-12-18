@@ -99,10 +99,8 @@ export function Features() {
           </article>
 
           <article className="card">
-            <h3>
-              Weekly website reports with your logo <Soon />
-            </h3>
-            <p>Every Monday each client gets a PDF with your logo: uptime, outages, speed and certificate dates.</p>
+            <h3>Weekly website reports</h3>
+            <p>Every Monday each client gets an email from your agency with the week&apos;s uptime, outages, response time and certificate dates, and you can save it as a PDF.</p>
             <div className="card__art" data-motion>
               <div className="report" aria-hidden="true">
                 <div className="report__head">
@@ -120,8 +118,8 @@ export function Features() {
                     <dd>1, for 12 minutes</dd>
                   </div>
                   <div>
-                    <dt>Mobile speed</dt>
-                    <dd>91 of 100</dd>
+                    <dt>Response</dt>
+                    <dd>182 ms</dd>
                   </div>
                   <div>
                     <dt>Certificate</dt>

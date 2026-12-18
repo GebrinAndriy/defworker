@@ -12,7 +12,7 @@ const site = (id: string, overrides: Partial<ReportSite> = {}): ReportSite => ({
   avgResponseMs: 120,
   ...overrides,
 });
-const data = (overrides: Partial<ReportData>): ReportData => ({ agencyName: "Northlane", clientName: "Harbour & Co", sites: [], outages: [], ...overrides });
+const data = (overrides: Partial<ReportData>): ReportData => ({ agencyName: "Northlane", clientName: "Harbour & Co", ownerEmail: null, statusPath: null, sites: [], outages: [], ...overrides });
 
 describe("buildWeeklyReport", () => {
   it("sums each site's outages inside the week", () => {

@@ -48,3 +48,5 @@ export { REPORT_WEEKS_BACK, WEEK_MS, parseReportWeek, reportWeek, weekParam } fr
 export type { ReportWeek } from "./reports/report-week";
 export { buildWeeklyReport } from "./reports/weekly-report";
 export type { OutageLine, ReportData, ReportOutage, ReportRepository, ReportSite, SiteSummary, WeeklyReport } from "./reports/weekly-report";
+export { REPORT_CLAIM_TTL_MS, sendWeeklyReports } from "./reports/report-delivery";
+export type { ReportDeliveryDeps, ReportDeliveryRepository, ReportRecipient } from "./reports/report-delivery";

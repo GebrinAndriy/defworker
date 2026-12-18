@@ -6,6 +6,8 @@ const now = new Date("2026-12-17T15:00:00Z");
 const report = (overrides: Partial<WeeklyReport> = {}): WeeklyReport => ({
   agencyName: "Northlane",
   clientName: "Harbour & Co",
+  ownerEmail: "owner@northlane.studio",
+  statusPath: "/status/northlane/harbour-and-co",
   week: { start: new Date("2026-12-07T00:00:00Z"), end: new Date("2026-12-14T00:00:00Z") },
   uptimeBp: 9998,
   downMs: 12 * 60_000,

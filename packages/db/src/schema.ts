@@ -72,6 +72,8 @@ export const clients = pgTable(
       .references(() => agencies.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     statusSlug: text("status_slug"),
+    // Where the weekly report goes; null while the agency has not turned reports on for this client.
+    reportEmail: text("report_email"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -233,4 +235,18 @@ export const rateLimitHits = pgTable(
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   },
   (table) => [primaryKey({ columns: [table.key, table.windowStart] }), index("rate_limit_hits_expires_at_idx").on(table.expiresAt)],
+);
+
+// One row per client and week: claimed before sending and stamped after, so a report goes out once.
+export const reportDeliveries = pgTable(
+  "report_deliveries",
+  {
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    weekStart: timestamp("week_start", { withTimezone: true }).notNull(),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }).notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+  },
+  (table) => [primaryKey({ columns: [table.clientId, table.weekStart] })],
 );

@@ -104,7 +104,7 @@ export default async function DashboardPage() {
             <p>Monday to Sunday, UTC</p>
           </header>
           <div className="panel__body">
-            <ReportLinks clients={clients} />
+            <ReportLinks clients={clients} readOnly={readOnly} />
           </div>
         </section>
 
