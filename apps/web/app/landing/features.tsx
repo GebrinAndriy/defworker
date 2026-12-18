@@ -17,7 +17,7 @@ export function Features() {
           <article className="card">
             <h3>Outages confirmed in 2 checks</h3>
             <p>A failed check is repeated a minute later before anyone is alerted. One bad minute stays quiet.</p>
-            <div className="card__art">
+            <div className="card__art" data-motion>
               <div className="toasts" aria-hidden="true">
                 <div className="toast-card">
                   <span className="toast-card__icon toast-card__icon--up">✓</span>
@@ -42,7 +42,7 @@ export function Features() {
           <article className="card">
             <h3>Alerts for the whole agency</h3>
             <p>Everyone in the agency gets an email, and every Telegram chat or group you connect gets a message, when a site goes down and when it is back.</p>
-            <div className="card__art">
+            <div className="card__art" data-motion>
               <div className="rules" aria-hidden="true">
                 <div className="rules__head">
                   <span>Alerts, Northlane Studio</span>
@@ -78,7 +78,7 @@ export function Features() {
               PageSpeed scores for every website <Soon />
             </h3>
             <p>Google PageSpeed runs on every site each week, so a heavy new hero image shows up before the client notices.</p>
-            <div className="card__art">
+            <div className="card__art" data-motion>
               <div className="mock-stat mock-stat--small" aria-hidden="true">
                 <div className="mock-stat__top">
                   <span>Mobile speed, kinsale-dental.ie</span>
@@ -103,7 +103,7 @@ export function Features() {
               Weekly website reports with your logo <Soon />
             </h3>
             <p>Every Monday each client gets a PDF with your logo: uptime, outages, speed and certificate dates.</p>
-            <div className="card__art">
+            <div className="card__art" data-motion>
               <div className="report" aria-hidden="true">
                 <div className="report__head">
                   <span className="avatar avatar--1">H</span>

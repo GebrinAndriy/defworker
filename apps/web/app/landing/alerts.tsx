@@ -8,7 +8,7 @@ export function Alerts() {
           <h2 id="alerts-title">Downtime alerts on Telegram and email</h2>
           <p className="lead">Telegram for the person on call, email for the whole team. Each alert names the site, the client and the error, and a second one says when the site is back.</p>
         </div>
-        <div className="art-ground hub" role="img" aria-label="DefWorker sends alerts to Telegram and email now, and to web push and an Android app later">
+        <div className="art-ground hub" data-motion role="img" aria-label="DefWorker sends alerts to Telegram and email now, and to web push and an Android app later">
           <svg className="hub__lines" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
             <path d="M200 150 L330 70" />
             <path d="M200 150 L330 230" />
