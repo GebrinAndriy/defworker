@@ -3,7 +3,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import type { Database } from "../database";
 import { clients } from "../schema";
 
-const columns = { id: clients.id, agencyId: clients.agencyId, name: clients.name, statusSlug: clients.statusSlug };
+const columns = { id: clients.id, agencyId: clients.agencyId, name: clients.name, statusSlug: clients.statusSlug, reportEmail: clients.reportEmail };
 
 export function createClientRepository(db: Database): ClientRepository {
   return {
@@ -15,6 +15,15 @@ export function createClientRepository(db: Database): ClientRepository {
 
     async listByAgency(agencyId) {
       return db.select(columns).from(clients).where(eq(clients.agencyId, agencyId)).orderBy(asc(clients.name));
+    },
+
+    async setReportEmail(agencyId, clientId, email) {
+      const updated = await db
+        .update(clients)
+        .set({ reportEmail: email })
+        .where(and(eq(clients.agencyId, agencyId), eq(clients.id, clientId)))
+        .returning({ id: clients.id });
+      return updated.length > 0;
     },
 
     async setStatusSlug(agencyId, clientId, slug) {

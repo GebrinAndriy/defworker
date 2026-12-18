@@ -3,6 +3,7 @@
   "regions": ["fra1"],
   "crons": [
     { "path": "/api/cron/certificates", "schedule": "0 6 * * *" },
-    { "path": "/api/cron/cleanup", "schedule": "0 3 * * *" }
+    { "path": "/api/cron/cleanup", "schedule": "0 3 * * *" },
+    { "path": "/api/cron/reports", "schedule": "0 7 * * *" }
   ]
 }

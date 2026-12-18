@@ -1,17 +1,30 @@
 import type { ReportRepository } from "@defworker/core";
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import type { Database } from "../database";
-import { agencies, checks, clients, incidents, sites } from "../schema";
+import { agencies, agencyMembers, checks, clients, incidents, sites, users } from "../schema";
 
 export function createReportRepository(db: Database): ReportRepository {
   return {
     async find(agencyId, clientId, { start, end }) {
-      const [client] = await db
-        .select({ clientName: clients.name, agencyName: agencies.name })
+      const [found] = await db
+        .select({ clientName: clients.name, agencyName: agencies.name, agencySlug: agencies.slug, statusSlug: clients.statusSlug })
         .from(clients)
         .innerJoin(agencies, eq(agencies.id, clients.agencyId))
         .where(and(eq(clients.id, clientId), eq(clients.agencyId, agencyId)));
-      if (!client) return null;
+      if (!found) return null;
+      const [owner] = await db
+        .select({ email: users.email })
+        .from(agencyMembers)
+        .innerJoin(users, eq(users.id, agencyMembers.userId))
+        .where(and(eq(agencyMembers.agencyId, agencyId), eq(agencyMembers.role, "owner")))
+        .orderBy(asc(agencyMembers.createdAt))
+        .limit(1);
+      const client = {
+        clientName: found.clientName,
+        agencyName: found.agencyName,
+        ownerEmail: owner?.email ?? null,
+        statusPath: found.statusSlug ? `/status/${found.agencySlug}/${found.statusSlug}` : null,
+      };
 
       const clientSites = await db
         .select({ id: sites.id, name: sites.name, url: sites.url, monitoredSince: sites.createdAt, certExpiresAt: sites.certExpiresAt })

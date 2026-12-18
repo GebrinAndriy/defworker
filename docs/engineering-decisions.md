@@ -341,4 +341,14 @@ added on Friday counts for three days; outages that cross the week's edges count
 inside it. Response time is the mean of the week's successful checks, so it exists only for the last
 30 days, while uptime and outages go back as far as the 12 weeks the page offers. The PDF is the
 browser's own "Save as PDF" with a print stylesheet: no PDF library on the server, and the page and
-the PDF cannot drift apart. Sending it to clients by email is the next step.
+the PDF cannot drift apart.
+
+## Report emails are sent by a daily cron with a delivery log
+Each client can have one report address. Vercel Cron calls `/api/cron/reports` every morning at
+07:00 UTC; it sends last week's report to every client with an address whose report is not marked
+sent, so Monday sends them and the other days retry any that failed. A `report_deliveries` row per
+client and week is claimed before sending and stamped after: a second run skips a fresh claim, and a
+claim older than an hour without a stamp, from a run that died mid-send, is taken over. A failed send
+can therefore be retried, and a report is sent at most once unless a run dies between Resend
+accepting the email and the stamp. The email is plain text from the app's address with Reply-To set
+to the agency owner, so a client's answer reaches the agency. Clients of the demo agency get nothing.

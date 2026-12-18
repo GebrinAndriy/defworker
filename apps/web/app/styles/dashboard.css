@@ -92,3 +92,16 @@
 .status-links li > span { display: grid; gap: 2px; min-width: 0; }
 .status-links a, .status-links small { overflow: hidden; color: var(--ink-3); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .status-links a { color: var(--teal); }
+.report-links { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+.report-links li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: start; gap: 12px; padding: 12px 12px 10px 14px; border-radius: var(--r); background: var(--sunk); }
+.report-links li > span { display: grid; gap: 2px; min-width: 0; padding-top: 6px; }
+.report-links small { overflow: hidden; color: var(--ink-3); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.report-email { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+.report-email input[type="email"] { width: 100%; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--ink); font: inherit; font-size: 14px; }
+.report-email input[type="email"]:focus-visible { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgb(6 82 92 / 0.14); }
+.report-email .field__hint { grid-column: 1 / -1; min-height: 0; font-size: 12px; }
+.report-email .field__hint.is-error { color: var(--down-ink); }
+@media (max-width: 760px) {
+  .report-links li { grid-template-columns: 1fr auto; }
+  .report-email { grid-column: 1 / -1; grid-row: 2; }
+}

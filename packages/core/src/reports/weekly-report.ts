@@ -20,6 +20,10 @@ export interface ReportSite {
 export interface ReportData {
   agencyName: string;
   clientName: string;
+  // The agency owner's address, so a client who replies to the email reaches the agency.
+  ownerEmail: string | null;
+  // The client's public status page, while it is on.
+  statusPath: string | null;
   sites: ReportSite[];
   // Outages that overlap the week, newest first.
   outages: ReportOutage[];
@@ -53,6 +57,8 @@ export interface OutageLine {
 export interface WeeklyReport {
   agencyName: string;
   clientName: string;
+  ownerEmail: string | null;
+  statusPath: string | null;
   week: ReportWeek;
   uptimeBp: number | null;
   downMs: number;
@@ -106,6 +112,8 @@ export function buildWeeklyReport(data: ReportData, week: ReportWeek): WeeklyRep
   return {
     agencyName: data.agencyName,
     clientName: data.clientName,
+    ownerEmail: data.ownerEmail,
+    statusPath: data.statusPath,
     week,
     // Weighted by how long each site was watched, so a site added on Friday counts for three days.
     uptimeBp: watchedMs > 0 ? Math.floor(((watchedMs - downMs) * FULL_UPTIME_BP) / watchedMs) : null,
