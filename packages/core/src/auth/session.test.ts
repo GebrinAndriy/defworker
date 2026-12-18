@@ -7,7 +7,6 @@ function fakeSessions(initial: Record<string, Session>) {
     create: async (hash, session) => void rows.set(hash, session),
     find: async (hash) => rows.get(hash) ?? null,
     delete: async (hash) => void rows.delete(hash),
-    deleteExpired: async () => 0,
   };
   return { sessions, rows };
 }

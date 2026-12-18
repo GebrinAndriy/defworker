@@ -41,15 +41,5 @@ describe("pending sign-up repository", () => {
     await pending.save({ ...signUp, tokenHash: "token-hash", expiresAt: now });
 
     expect(await pending.consume("token-hash", now)).toBeNull();
-    expect(await pending.deleteExpired(tomorrow)).toBe(0);
-  });
-
-  it("deletes only the expired sign-ups", async () => {
-    const pending = createPendingSignUpRepository(db);
-    await pending.save({ ...signUp, tokenHash: "old", expiresAt: now });
-    await pending.save({ ...signUp, tokenHash: "fresh", expiresAt: tomorrow });
-
-    expect(await pending.deleteExpired(now)).toBe(1);
-    expect(await pending.consume("fresh", now)).toEqual(signUp);
   });
 });

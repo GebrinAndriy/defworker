@@ -5,7 +5,6 @@ import { createTestDb } from "../testing/create-test-db";
 import { createSessionRepository } from "./session-repository";
 import { createUserRepository } from "./user-repository";
 
-const now = new Date("2026-12-17T12:00:00Z");
 const later = new Date("2027-01-16T12:00:00Z");
 
 describe("session repository", () => {
@@ -38,16 +37,6 @@ describe("session repository", () => {
     await sessions.delete("token-hash");
 
     expect(await sessions.find("token-hash")).toBeNull();
-  });
-
-  it("deletes only the expired sessions", async () => {
-    const sessions = createSessionRepository(db);
-    await sessions.create("expired", { userId, expiresAt: now });
-    await sessions.create("active", { userId, expiresAt: later });
-
-    expect(await sessions.deleteExpired(now)).toBe(1);
-    expect(await sessions.find("expired")).toBeNull();
-    expect(await sessions.find("active")).not.toBeNull();
   });
 
   it("ends every session of a deleted user", async () => {
