@@ -27,12 +27,12 @@ export function AddSiteForm({ clients }: { clients: Pick<Client, "id" | "name">[
 
       <div className="field">
         <label htmlFor="site-url">Address</label>
-        <input id="site-url" name="url" required inputMode="url" placeholder="northlane.studio" maxLength={2048} defaultValue={error?.values.url} aria-invalid={Boolean(error)} aria-describedby="site-error" />
+        <input id="site-url" name="url" type="text" autoComplete="off" spellCheck={false} required inputMode="url" placeholder="northlane.studio" maxLength={2048} defaultValue={error?.values.url} aria-invalid={Boolean(error)} aria-describedby="site-error" />
       </div>
 
       <div className="field">
         <label htmlFor="site-name">Name (optional)</label>
-        <input id="site-name" name="name" maxLength={80} placeholder="Main shop" defaultValue={error?.values.name} />
+        <input id="site-name" name="name" autoComplete="off" maxLength={80} placeholder="Main shop" defaultValue={error?.values.name} />
         <p className="field__hint" id="site-error" role={error ? "alert" : undefined}>
           {error?.message}
         </p>

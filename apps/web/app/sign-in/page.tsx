@@ -13,7 +13,7 @@ export default async function SignInPage() {
 
   return (
     <PublicShell>
-      <main className="auth">
+      <main id="main" className="auth">
         <div className="auth__card">
           <h1>Sign in</h1>
           <SignInForm />

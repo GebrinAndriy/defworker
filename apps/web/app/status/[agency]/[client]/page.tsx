@@ -32,7 +32,7 @@ export default async function StatusPage({ params }: { params: Params }) {
   if (!view) notFound();
 
   return (
-    <main className="status-page">
+    <main id="main" className="status-page">
       <header className="status-page__head">
         <span className="avatar avatar--ink" aria-hidden="true">
           {view.clientName.slice(0, 1).toUpperCase()}

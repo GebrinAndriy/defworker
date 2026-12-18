@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Create your account: DefWorker" };
 export default function SignUpPage() {
   return (
     <PublicShell>
-      <main className="auth">
+      <main id="main" className="auth">
         <div className="auth__card">
           <h1>Create your account</h1>
           <p>Free for your first 3 sites. We email you a link to finish.</p>
