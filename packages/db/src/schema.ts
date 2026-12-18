@@ -145,6 +145,8 @@ export const incidents = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
     cause: checkFailure("cause").notNull(),
+    acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }),
+    acknowledgedBy: uuid("acknowledged_by").references(() => users.id, { onDelete: "set null" }),
   },
   (table) => [
     // At most one open incident per site, whatever the code does.

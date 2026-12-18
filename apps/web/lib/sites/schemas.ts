@@ -18,3 +18,5 @@ export const siteFormSchema = z.object({
 export const siteIdSchema = z.uuid();
 
 export const clientIdSchema = z.uuid();
+
+export const incidentIdSchema = z.uuid();

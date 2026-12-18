@@ -287,3 +287,10 @@ The landing page follows the design prototype section by section, but every clai
 product as it is: the check interval and the free plan limit come from the same constants the app
 uses, and features that are designed but not built yet (status pages, PDF reports, PageSpeed, push
 alerts) carry a "Soon" label instead of being described as available.
+
+## Acknowledging an incident
+Anyone in the agency can mark an open incident as taken, and the dashboard then shows who did it and
+when. It only records ownership: DefWorker sends one alert when a site goes down and one when it is
+back, so there are no repeated alerts to silence yet. The update is one statement that also checks
+the incident is open, not yet acknowledged and on one of the agency's own sites, so two people
+clicking at once leave the first name in place.

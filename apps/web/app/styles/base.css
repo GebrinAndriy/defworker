@@ -26,6 +26,7 @@ a:hover { color: var(--teal-2); }
 }
 .btn:active:not(:disabled) { transform: translateY(1px) scale(0.97); }
 .btn:disabled { opacity: 0.6; cursor: progress; }
+.btn.is-done:disabled { opacity: 0.85; cursor: default; }
 .btn:focus-visible { outline: 2px solid var(--teal-2); outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) {
   .btn:hover:not(:disabled) { transform: translateY(-1px); }

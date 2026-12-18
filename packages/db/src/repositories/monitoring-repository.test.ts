@@ -2,7 +2,7 @@ import { RECENT_CHECKS } from "@defworker/core";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Database } from "../database";
-import { agencies, checks, clients, incidents, sites } from "../schema";
+import { agencies, checks, clients, incidents, sites, users } from "../schema";
 import { createTestDb } from "../testing/create-test-db";
 import { createMonitoringRepository } from "./monitoring-repository";
 
@@ -100,5 +100,28 @@ describe("monitoring repository", () => {
 
     expect(await repo.healthByAgency(mine.agencyId)).toEqual([]);
     expect(await repo.incidentsSince(mine.agencyId, minutesAgo(60))).toEqual([]);
+  });
+
+  it("records who acknowledged an open incident, once and only within the agency", async () => {
+    const owner = await addAgency("northlane");
+    const other = await addAgency("other");
+    const siteId = await addSite(owner, "shop");
+    const [user] = await db.insert(users).values({ email: "anna@northlane.studio", passwordHash: "hash" }).returning({ id: users.id });
+    const [open, resolved] = await db
+      .insert(incidents)
+      .values([
+        { siteId, startedAt: minutesAgo(10), cause: "timeout" },
+        { siteId, startedAt: minutesAgo(100), resolvedAt: minutesAgo(90), cause: "timeout" },
+      ])
+      .returning({ id: incidents.id });
+    const repo = createMonitoringRepository(db);
+
+    expect(await repo.acknowledge(other.agencyId, open!.id, user!.id, minutesAgo(5))).toBe(false);
+    expect(await repo.acknowledge(owner.agencyId, resolved!.id, user!.id, minutesAgo(5))).toBe(false);
+    expect(await repo.acknowledge(owner.agencyId, open!.id, user!.id, minutesAgo(5))).toBe(true);
+    expect(await repo.acknowledge(owner.agencyId, open!.id, user!.id, minutesAgo(1))).toBe(false);
+
+    const [listed] = await repo.incidentsSince(owner.agencyId, minutesAgo(60));
+    expect(listed).toMatchObject({ acknowledgedAt: minutesAgo(5), acknowledgedBy: "anna@northlane.studio" });
   });
 });
