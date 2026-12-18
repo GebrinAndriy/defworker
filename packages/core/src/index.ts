@@ -44,3 +44,7 @@ export { RATE_LIMITS, consumeRateLimits, rateLimitWindow } from "./auth/rate-lim
 export type { RateLimitCheck, RateLimitCounter, RateLimitResult, RateLimitRule, RateLimitWindow } from "./auth/rate-limit";
 export { CHECK_DELETE_BATCH, MAX_CHECK_BATCHES, RETENTION_DAYS, runRetention } from "./retention";
 export type { RetentionRepository, RetentionSummary } from "./retention";
+export { REPORT_WEEKS_BACK, WEEK_MS, parseReportWeek, reportWeek, weekParam } from "./reports/report-week";
+export type { ReportWeek } from "./reports/report-week";
+export { buildWeeklyReport } from "./reports/weekly-report";
+export type { OutageLine, ReportData, ReportOutage, ReportRepository, ReportSite, SiteSummary, WeeklyReport } from "./reports/weekly-report";

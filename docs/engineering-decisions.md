@@ -333,3 +333,12 @@ on site, expiry date, kind, channel and recipient makes the daily re-check a no-
 queued, so each certificate gets one "expires soon" and one "expired" alert, and a renewed
 certificate, with a new date, starts again. Alerts are deleted after 30 days, so a certificate left
 expired for a month is reported again: a monthly reminder, not a flood.
+
+## Weekly reports are a printable page, not a generated PDF
+A report covers one finished week, Monday to Monday in UTC, so it reads the same whenever it is
+opened. Uptime comes from incidents and is weighted by how long each site was watched, so a site
+added on Friday counts for three days; outages that cross the week's edges count only their part
+inside it. Response time is the mean of the week's successful checks, so it exists only for the last
+30 days, while uptime and outages go back as far as the 12 weeks the page offers. The PDF is the
+browser's own "Save as PDF" with a print stylesheet: no PDF library on the server, and the page and
+the PDF cannot drift apart. Sending it to clients by email is the next step.

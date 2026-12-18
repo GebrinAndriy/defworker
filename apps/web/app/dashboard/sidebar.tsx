@@ -54,6 +54,13 @@ export function Sidebar({ account, clients, sites, openIncidents }: SidebarProps
           </svg>
           Status pages
         </a>
+        <a href="#reports">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4 2.5h5l3 3v8H4z" />
+            <path d="M9 2.5v3h3" />
+          </svg>
+          Reports
+        </a>
       </nav>
 
       {clients.length > 0 ? (

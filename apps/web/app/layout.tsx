@@ -8,6 +8,7 @@ import "./styles/landing-art.css";
 import "./styles/dashboard.css";
 import "./styles/site-table.css";
 import "./styles/status-page.css";
+import "./styles/report.css";
 
 // next/font downloads the files at build time, so visitors' browsers never call Google.
 const text = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-text", display: "swap" });
