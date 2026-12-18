@@ -220,3 +220,14 @@ export const telegramBotState = pgTable(
   },
   (table) => [check("telegram_bot_state_single_row", sql`${table.id} = 1`)],
 );
+
+export const rateLimitHits = pgTable(
+  "rate_limit_hits",
+  {
+    key: text("key").notNull(),
+    windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+    hits: integer("hits").notNull().default(1),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.key, table.windowStart] }), index("rate_limit_hits_expires_at_idx").on(table.expiresAt)],
+);

@@ -303,3 +303,13 @@ Each run checks https sites not checked in the last 20 hours, ten at a time, and
 address that passed the same public-address check as the uptime checks. A certificate that could not
 be read is stored as unknown and tried again the next day. Expiry alerts are a later step: for now
 the dashboard shows the days left and a "SSL soon" filter for anything within 14 days.
+
+## Rate limits on sign-in, sign-up and the demo
+Each attempt adds one hit to a fixed-window counter in Postgres: one upsert per key, so parallel
+requests cannot both read the old count, and expired windows are deleted on the next hit. Vercel
+functions keep no shared memory, and Postgres is already there, so no Redis is needed at this scale.
+Sign-in is limited per IP (20 per 15 minutes) and per email (8), which stops guessing one password
+from many addresses. Sign-up is limited per IP (5 an hour) and per email (3), because each attempt
+sends an email to whatever address was typed. The demo is limited per IP (10 sessions an hour).
+Keys hold a SHA-256 hash of the IP or email, never the value. A fixed window can let up to twice the
+limit through around a window edge; that is accepted for the simplicity of one row per key.

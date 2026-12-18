@@ -1,7 +1,7 @@
 import { FREE_PLAN_SITE_LIMIT } from "@defworker/core";
 import Link from "next/link";
 import { Arrow } from "../components/arrow";
-import { startDemoAction } from "../demo-actions";
+import { TryDemo } from "../try-demo";
 
 const ROWS = [
   { site: "bakery-dublin.ie", client: "Harbour & Co", response: "502", state: "down" },
@@ -17,12 +17,10 @@ export function Hero() {
     <section className="hero" aria-labelledby="hero-title">
       <div className="wrap hero__grid">
         <div className="hero__text">
-          <form action={startDemoAction}>
-            <button className="pill" type="submit">
-              <span className="pill__tag">Live</span>Try the demo, no sign-up
-              <Arrow />
-            </button>
-          </form>
+          <TryDemo className="pill">
+            <span className="pill__tag">Live</span>Try the demo, no sign-up
+            <Arrow />
+          </TryDemo>
           <h1 id="hero-title">
             Website monitoring <span className="hl">for web agencies</span>
           </h1>

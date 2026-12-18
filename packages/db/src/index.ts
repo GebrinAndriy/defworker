@@ -8,6 +8,7 @@ export { createNotificationRepository } from "./repositories/notification-reposi
 export { createCertificateRepository } from "./repositories/certificate-repository";
 export { createClientRepository } from "./repositories/client-repository";
 export { createOwnerAccountRepository } from "./repositories/owner-account-repository";
+export { createRateLimitCounter } from "./repositories/rate-limit-repository";
 export { createPendingSignUpRepository } from "./repositories/pending-sign-up-repository";
 export { createSessionRepository } from "./repositories/session-repository";
 export { createSiteRepository } from "./repositories/site-repository";
