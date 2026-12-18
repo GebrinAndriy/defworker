@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Schibsted_Grotesk } from "next/font/google";
 import "./styles/tokens.css";
 import "./styles/base.css";
@@ -18,10 +18,17 @@ export const metadata: Metadata = {
   description: "Watches every client site an agency looks after and alerts the team by email and Telegram when one goes down.",
 };
 
+export const viewport: Viewport = { themeColor: "#f7f9f8" };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${text.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <body>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

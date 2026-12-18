@@ -39,7 +39,7 @@ export default async function DashboardPage() {
     <div className="app">
       <Sidebar account={account} clients={clients} sites={sites} openIncidents={open.length} />
 
-      <main className="main">
+      <main id="main" className="main">
         <div className="mobile-head">
           <Brand href="/dashboard" />
           <form action={signOutAction}>

@@ -13,7 +13,7 @@ export function SignInForm() {
     <form className="auth__form" action={formAction} noValidate>
       <div className="field">
         <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={failed ? state.email : undefined} />
+        <input id="email" name="email" type="email" spellCheck={false} autoComplete="email" required maxLength={254} defaultValue={failed ? state.email : undefined} />
       </div>
       <div className="field">
         <label htmlFor="password">Password</label>

@@ -63,7 +63,7 @@ export function SiteBoard({ sites, incidents, readOnly }: SiteBoardProps) {
             <path d="m10.5 10.5 3 3" />
           </svg>
           <span className="visually-hidden">Search sites</span>
-          <input type="search" placeholder="Search sites or clients" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input type="search" name="q" autoComplete="off" spellCheck={false} placeholder="Search sites or clients…" value={query} onChange={(event) => setQuery(event.target.value)} />
         </label>
       </div>
 

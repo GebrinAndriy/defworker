@@ -14,7 +14,7 @@ export function AddClientForm() {
       <h3 id="add-client-title">Add a client</h3>
       <div className="field">
         <label htmlFor="client-name">Client name</label>
-        <input id="client-name" name="name" required maxLength={80} placeholder="Harbour & Co" defaultValue={error?.name} aria-invalid={Boolean(error)} aria-describedby="client-name-error" />
+        <input id="client-name" name="name" autoComplete="off" required maxLength={80} placeholder="Harbour & Co" defaultValue={error?.name} aria-invalid={Boolean(error)} aria-describedby="client-name-error" />
         <p className="field__hint" id="client-name-error" role={error ? "alert" : undefined}>
           {error?.message}
         </p>

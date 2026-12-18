@@ -10,7 +10,7 @@ export default async function ConfirmSignUpPage({ searchParams }: PageProps<"/si
 
   return (
     <PublicShell>
-      <main className="auth">
+      <main id="main" className="auth">
         <div className="auth__card">
           <h1>Finish creating your account</h1>
           {typeof token === "string" && token ? (

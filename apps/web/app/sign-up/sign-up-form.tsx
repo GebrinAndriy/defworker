@@ -30,7 +30,7 @@ export function SignUpForm() {
 
       <div className="field">
         <label htmlFor="email">Work email</label>
-        <input id="email" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={values?.email} aria-invalid={Boolean(errors.email)} aria-describedby="email-error" />
+        <input id="email" name="email" type="email" spellCheck={false} autoComplete="email" required maxLength={254} defaultValue={values?.email} aria-invalid={Boolean(errors.email)} aria-describedby="email-error" />
         <p className="field__hint" id="email-error">{errors.email}</p>
       </div>
 
