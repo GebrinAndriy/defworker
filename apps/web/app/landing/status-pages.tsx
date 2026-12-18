@@ -25,7 +25,7 @@ export function StatusPages() {
             See a live status page →
           </Link>
         </div>
-        <div className="art-ground">
+        <div className="art-ground" data-motion>
           <div className="status" aria-hidden="true">
             <div className="status__head">
               <span className="avatar avatar--ink">H</span>
@@ -41,7 +41,7 @@ export function StatusPages() {
                 </span>
                 <span className="days">
                   {Array.from({ length: DAYS }, (_, day) => (
-                    <i key={day} className={row.dips.includes(day) ? "dip" : undefined} />
+                    <i key={day} className={row.dips.includes(day) ? "dip" : undefined} style={{ "--d": day } as React.CSSProperties} />
                   ))}
                 </span>
               </div>

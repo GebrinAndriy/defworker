@@ -1,6 +1,6 @@
 .hero { padding: 56px 0 96px; }
 .hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: 64px; }
-.hero h1 { margin-top: 26px; font-size: clamp(42px, 3.9vw + 8px, 76px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 620; }
+.hero h1 { margin-top: 26px; font-size: clamp(40px, 2.6vw + 22px, 64px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 620; }
 .hl { position: relative; white-space: nowrap; background: linear-gradient(transparent 62%, #c6ecd9 62%, #c6ecd9 92%, transparent 92%) no-repeat 0 0 / 0% 100%; animation: hl-in 0.9s 0.55s var(--ease-out) forwards; }
 .hero__lead { max-width: 30em; margin-top: 24px; color: var(--ink-2); font-size: 18px; line-height: 1.55; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }

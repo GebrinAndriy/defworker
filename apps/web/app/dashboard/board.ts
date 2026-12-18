@@ -24,6 +24,8 @@ export interface OpenIncident {
   cause: string;
   // "anna@northlane.studio at 03:14 UTC", or null while nobody has taken it.
   acknowledged: string | null;
+  // The site answers again and waits for a second good check before the incident closes.
+  answering: boolean;
 }
 
 function acknowledgement(incident: IncidentRecord): string | null {
@@ -52,7 +54,7 @@ export function boardSites(clients: Client[], sites: Site[], overviews: Readonly
   });
 }
 
-export function openIncidents(incidents: IncidentRecord[]): OpenIncident[] {
+export function openIncidents(incidents: IncidentRecord[], recovering: ReadonlySet<string> = new Set()): OpenIncident[] {
   return incidents
     .filter((incident) => !incident.resolvedAt)
     .map((incident) => ({
@@ -62,6 +64,7 @@ export function openIncidents(incidents: IncidentRecord[]): OpenIncident[] {
       startedAt: incident.startedAt.toISOString(),
       cause: describeCause(incident.cause),
       acknowledged: acknowledgement(incident),
+      answering: recovering.has(incident.siteId),
     }));
 }
 

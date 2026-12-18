@@ -32,7 +32,7 @@ export default async function DashboardPage() {
     createTelegramChatRepository(db).listByAgency(account.agency.id),
   ]);
   const overviews = new Map<string, SiteOverview>(health.map((site) => [site.siteId, siteOverview(site, incidents, now)]));
-  const open = openIncidents(incidents);
+  const open = openIncidents(incidents, new Set(health.filter((site) => site.status === "recovering").map((site) => site.siteId)));
   const readOnly = account.agency.isDemo;
 
   return (

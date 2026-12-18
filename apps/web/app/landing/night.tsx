@@ -14,7 +14,7 @@ export function Night() {
           <h2 id="night-title">Sleep through false alarms</h2>
           <p className="lead">A site is marked down only after two checks in a row fail, so a hiccup at 3 in the morning stays a line in the log.</p>
         </div>
-        <div className="log" aria-label="Check log for northlane.studio, last night">
+        <div className="log" data-motion aria-label="Check log for northlane.studio, last night">
           <p className="log__head">
             <b>northlane.studio</b>
             <small>Check log, last night</small>

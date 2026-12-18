@@ -1,3 +1,4 @@
+import { MotionObserver } from "./components/motion-observer";
 import { SiteNav } from "./components/site-nav";
 import { Alerts } from "./landing/alerts";
 import { Closing } from "./landing/closing";
@@ -22,6 +23,7 @@ export default function HomePage() {
         <Faq />
       </main>
       <Closing />
+      <MotionObserver />
     </>
   );
 }

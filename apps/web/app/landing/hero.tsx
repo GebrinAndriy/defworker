@@ -41,7 +41,7 @@ export function Hero() {
           <p className="hero__proof">Alerts by email and Telegram.</p>
         </div>
 
-        <div className="hero__art" role="img" aria-label="DefWorker's list of client sites with one site down, and the incident card for it">
+        <div className="hero__art" data-motion role="img" aria-label="DefWorker's list of client sites with one site down, and the incident card for it">
           <div className="mock-win" aria-hidden="true">
             <div className="mock-win__bar">
               <span className="dots">

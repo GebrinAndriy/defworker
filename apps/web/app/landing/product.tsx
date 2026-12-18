@@ -23,7 +23,7 @@ export function Product() {
           </div>
         </div>
 
-        <div className="showcase" role="img" aria-label="The DefWorker site list beside a response time chart">
+        <div className="showcase" data-motion role="img" aria-label="The DefWorker site list beside a response time chart">
           <div className="mock-win" aria-hidden="true">
             <div className="mock-win__bar">
               <span className="dots">

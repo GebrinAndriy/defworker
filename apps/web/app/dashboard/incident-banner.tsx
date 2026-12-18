@@ -23,6 +23,7 @@ function AcknowledgeButton() {
 
 export function IncidentBanner({ incident, readOnly, onOpen }: { incident: OpenIncident; readOnly: boolean; onOpen: () => void }) {
   const startedAt = new Date(incident.startedAt).getTime();
+  const headline = incident.answering ? `${incident.siteName} answers again, checking once more` : `${incident.siteName} is down`;
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
@@ -36,12 +37,12 @@ export function IncidentBanner({ incident, readOnly, onOpen }: { incident: OpenI
   }, []);
 
   return (
-    <section className={incident.acknowledged ? "incident is-ack" : "incident"} aria-label={`${incident.siteName} is down`}>
+    <section className={incident.acknowledged || incident.answering ? "incident is-ack" : "incident"} aria-label={headline}>
       <span className="incident__pulse" aria-hidden="true" />
       <div className="incident__text">
-        <b>{incident.siteName} is down</b>
+        <b>{headline}</b>
         <span>
-          Confirmed by a second check: {incident.cause}.
+          {incident.answering ? `It was down because ${incident.cause}. One more good check closes the incident.` : `Confirmed by a second check: ${incident.cause}.`}
           {incident.acknowledged ? ` Acknowledged by ${incident.acknowledged}.` : readOnly ? "" : " Your team has been alerted."}
         </span>
       </div>
