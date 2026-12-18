@@ -1,32 +1,19 @@
 import { RECHECK_SECONDS, type CheckRepository, type NotificationKind } from "@defworker/core";
 import { and, asc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import type { Database } from "../database";
-import { agencies, agencyMembers, checks, incidents, notifications, sites, telegramChats, users } from "../schema";
+import { checks, incidents, notifications, sites } from "../schema";
+import { siteRecipients } from "./notification-recipients";
 import { fromSiteState, toSiteState } from "./site-state-columns";
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
-// Everyone in the site's agency gets an email and every chat it connected gets a message. The demo
-// agency is skipped: its incidents are real, but nobody is behind its addresses.
 async function queueNotifications(tx: Transaction, siteId: string, incidentId: string, kind: NotificationKind) {
-  const [site] = await tx.select({ isDemo: agencies.isDemo }).from(sites).innerJoin(agencies, eq(agencies.id, sites.agencyId)).where(eq(sites.id, siteId));
-  if (!site || site.isDemo) return;
-
-  const [members, chats] = await Promise.all([
-    tx
-      .select({ email: users.email })
-      .from(sites)
-      .innerJoin(agencyMembers, eq(agencyMembers.agencyId, sites.agencyId))
-      .innerJoin(users, eq(users.id, agencyMembers.userId))
-      .where(eq(sites.id, siteId)),
-    tx.select({ chatId: telegramChats.chatId }).from(sites).innerJoin(telegramChats, eq(telegramChats.agencyId, sites.agencyId)).where(eq(sites.id, siteId)),
-  ]);
-  const rows = [
-    ...members.map(({ email }) => ({ incidentId, kind, channel: "email" as const, recipient: email })),
-    ...chats.map(({ chatId }) => ({ incidentId, kind, channel: "telegram" as const, recipient: String(chatId) })),
-  ];
-  if (rows.length === 0) return;
-  await tx.insert(notifications).values(rows).onConflictDoNothing();
+  const recipients = await siteRecipients(tx, siteId);
+  if (recipients.length === 0) return;
+  await tx
+    .insert(notifications)
+    .values(recipients.map((to) => ({ incidentId, kind, ...to })))
+    .onConflictDoNothing();
 }
 
 export function createCheckRepository(db: Database): CheckRepository {

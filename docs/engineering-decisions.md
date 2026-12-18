@@ -301,8 +301,7 @@ a Node function on Vercel that opens a TLS connection and reads `valid_to`. Verc
 a day with a bearer secret (`CRON_SECRET`); the route refuses every call while the secret is unset.
 Each run checks https sites not checked in the last 20 hours, ten at a time, and connects only to an
 address that passed the same public-address check as the uptime checks. A certificate that could not
-be read is stored as unknown and tried again the next day. Expiry alerts are a later step: for now
-the dashboard shows the days left and a "SSL soon" filter for anything within 14 days.
+be read is stored as unknown and tried again the next day. The dashboard shows the days left and a "SSL soon" filter for anything within 14 days.
 
 ## Rate limits on sign-in, sign-up and the demo
 Each attempt adds one hit to a fixed-window counter in Postgres: one upsert per key, so parallel
@@ -324,3 +323,13 @@ and a year of history; an open incident is never deleted. Checks are deleted 5,0
 20 batches a run, so one run never holds a long lock and anything left over goes the next night.
 There is no index on `checks.checked_at` alone: a daily scan of a 30-day table is cheaper than one
 more index updated on every check.
+
+## Certificate alerts go through the same outbox as incident alerts
+When the daily check finds a certificate within 14 days of expiry, or expired, it queues a
+notification for every member and Telegram chat of the agency, and the Worker sends it like any
+incident alert, with the same retries. A notification now points either at an incident or at a site
+plus the expiry date it warns about; a check constraint keeps exactly one of the two. A unique index
+on site, expiry date, kind, channel and recipient makes the daily re-check a no-op once the alert is
+queued, so each certificate gets one "expires soon" and one "expired" alert, and a renewed
+certificate, with a new date, starts again. Alerts are deleted after 30 days, so a certificate left
+expired for a month is reported again: a monthly reminder, not a flood.
