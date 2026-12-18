@@ -1,6 +1,6 @@
 import { runCertificateChecks } from "@defworker/core";
 import { createCertificateRepository } from "@defworker/db";
-import { isCronRequest } from "@/lib/certificates/cron-auth";
+import { isCronRequest } from "@/lib/cron/cron-auth";
 import { readCertificate } from "@/lib/certificates/read-certificate";
 import { getDb } from "@/lib/db";
 

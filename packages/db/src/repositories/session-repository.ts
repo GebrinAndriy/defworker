@@ -1,5 +1,5 @@
 import type { SessionRepository } from "@defworker/core";
-import { eq, lte } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { Database } from "../database";
 import { sessions } from "../schema";
 
@@ -20,11 +20,6 @@ export function createSessionRepository(db: Database): SessionRepository {
 
     async delete(tokenHash) {
       await db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
-    },
-
-    async deleteExpired(now) {
-      const deleted = await db.delete(sessions).where(lte(sessions.expiresAt, now)).returning({ tokenHash: sessions.tokenHash });
-      return deleted.length;
     },
   };
 }

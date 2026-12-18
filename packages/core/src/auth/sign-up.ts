@@ -12,7 +12,6 @@ export interface PendingSignUpRepository {
   save(signUp: PendingSignUp & { tokenHash: string; expiresAt: Date }): Promise<void>;
   // Deletes the sign-up and returns it, or null when the link is unknown, used or expired.
   consume(tokenHash: string, now: Date): Promise<PendingSignUp | null>;
-  deleteExpired(now: Date): Promise<number>;
 }
 
 export interface OwnerAccountRepository {

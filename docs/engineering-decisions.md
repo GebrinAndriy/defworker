@@ -313,3 +313,14 @@ from many addresses. Sign-up is limited per IP (5 an hour) and per email (3), be
 sends an email to whatever address was typed. The demo is limited per IP (10 sessions an hour).
 Keys hold a SHA-256 hash of the IP or email, never the value. A fixed window can let up to twice the
 limit through around a window edge; that is accepted for the simplicity of one row per key.
+
+## Old data is deleted once a day
+A second Vercel Cron call, at 03:00 UTC, runs the retention rules from `packages/core/src/retention.ts`
+and returns how many rows of each kind it deleted. Expired sessions, sign-up links and Telegram links
+go as soon as they expire. Checks are kept for 30 days: the dashboard shows only the last 30, outages
+and uptime are read from incidents, and a month leaves room for weekly reports. Sent or failed alerts
+are kept for 30 days. Resolved incidents are kept for 400 days, which covers the 90-day status pages
+and a year of history; an open incident is never deleted. Checks are deleted 5,000 at a time, at most
+20 batches a run, so one run never holds a long lock and anything left over goes the next night.
+There is no index on `checks.checked_at` alone: a daily scan of a 30-day table is cheaper than one
+more index updated on every check.
