@@ -88,6 +88,10 @@ export function SiteDrawer({ site, readOnly, onClose }: { site: BoardSite | null
             <dt>Last response</dt>
             <dd>{overview.response}</dd>
           </div>
+          <div>
+            <dt>Certificate</dt>
+            <dd className={`ssl--${overview.certificate.state}`}>{overview.certificate.long}</dd>
+          </div>
         </dl>
 
         <p className="drawer__label">Timeline</p>

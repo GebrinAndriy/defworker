@@ -85,6 +85,13 @@
       "when": 1797552380148,
       "tag": "0011_add_incident_acknowledgement",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797553097543,
+      "tag": "0012_add_site_certificate",
+      "breakpoints": true
     }
   ]
 }

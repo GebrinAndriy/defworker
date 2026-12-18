@@ -10,7 +10,7 @@
 .search input { width: 100%; border: 0; background: none; color: var(--ink); font: 400 14px/1 var(--font-text), sans-serif; outline: none; }
 
 .table { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); overflow: hidden; }
-.tr { display: grid; grid-template-columns: minmax(180px, 1.4fr) minmax(200px, 1.6fr) 96px 120px 130px; align-items: center; gap: 18px; min-height: 58px; padding: 0 18px; border-top: 1px solid var(--line); }
+.tr { display: grid; grid-template-columns: minmax(180px, 1.4fr) minmax(200px, 1.6fr) 84px 76px 110px 130px; align-items: center; gap: 18px; min-height: 58px; padding: 0 18px; border-top: 1px solid var(--line); }
 .th { min-height: 40px; border-top: 0; background: var(--bg); color: var(--ink-3); font-size: 12px; }
 .tr[data-site] { cursor: pointer; transition: background-color 0.12s; animation: row-in 0.5s var(--ease-out) both; animation-delay: calc(var(--n) * 40ms); }
 .tr[data-site]:hover { background: #fbfcfc; }
@@ -26,6 +26,8 @@
 .tr:hover .strip i { opacity: 1; }
 .ms { color: var(--ink-2); font: 400 13px/1 var(--font-mono), monospace; font-variant-numeric: tabular-nums; }
 .ms--down { color: var(--down-ink); font-weight: 500; }
+.ssl--soon { color: var(--slow-ink); font-weight: 500; }
+.ssl--expired { color: var(--down-ink); font-weight: 500; }
 
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 99px; font-size: 12px; font-weight: 500; white-space: nowrap; }
 .chip::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -55,6 +57,7 @@
 .chart .line { fill: none; stroke: var(--teal); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.9s var(--ease-out) 0.12s forwards; }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 18px 0 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--line); }
 .facts div { padding: 12px 14px; background: var(--panel); }
+.facts div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .facts dt { color: var(--ink-3); font-size: 12px; }
 .facts dd { margin: 2px 0 0; font-weight: 500; }
 .timeline { list-style: none; display: grid; margin: 0; padding: 0; }
@@ -72,7 +75,7 @@
 
 @media (max-width: 1100px) {
   .tr { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) 72px auto; gap: 14px; }
-  .tr > :nth-child(4) { display: none; }
+  .tr > :nth-child(4), .tr > :nth-child(5) { display: none; }
 }
 @media (max-width: 760px) {
   .search { width: 100%; }

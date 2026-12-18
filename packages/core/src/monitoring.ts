@@ -15,6 +15,7 @@ export interface SiteHealth {
   siteId: string;
   status: SiteStatus;
   monitoredSince: Date;
+  certExpiresAt: Date | null;
   lastCheck: LastCheck | null;
   // Up to RECENT_CHECKS, oldest first, so the newest is drawn on the right.
   recentChecks: LastCheck[];

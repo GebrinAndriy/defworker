@@ -1,6 +1,6 @@
 import type { IncidentRecord, SiteHealth } from "@defworker/core";
 import { describe, expect, it } from "vitest";
-import { formatResponse, siteOverview } from "./site-overview";
+import { describeCertificate, formatResponse, siteOverview } from "./site-overview";
 
 const now = new Date("2026-12-17T12:00:00Z");
 const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 60 * 60_000);
@@ -9,6 +9,7 @@ const health = (overrides: Partial<SiteHealth> = {}): SiteHealth => ({
   siteId: "shop",
   status: "up",
   monitoredSince: hoursAgo(24 * 60),
+  certExpiresAt: null,
   lastCheck: { checkedAt: hoursAgo(0), outcome: "up", failure: null, statusCode: 200, responseMs: 244 },
   recentChecks: [{ checkedAt: hoursAgo(0), outcome: "up", failure: null, statusCode: 200, responseMs: 244 }],
   ...overrides,
@@ -35,6 +36,7 @@ describe("siteOverview", () => {
       uptime: "100%",
       checks: ["up"],
       responseTimes: [244],
+      certificate: { state: "unknown", short: "–", long: "Not checked yet" },
     });
   });
 
@@ -80,5 +82,18 @@ describe("formatResponse", () => {
     expect(formatResponse({ ...check, outcome: "down", failure: "http_status", statusCode: 502, responseMs: 90 })).toBe("502");
     expect(formatResponse({ ...check, outcome: "down", failure: "timeout", statusCode: null, responseMs: 10_000 })).toBe("Failed");
     expect(formatResponse(null)).toBe("–");
+  });
+});
+
+describe("describeCertificate", () => {
+  const inDays = (count: number) => new Date(now.getTime() + count * 24 * 60 * 60_000);
+
+  it.each([
+    [null, { state: "unknown", short: "–", long: "Not checked yet" }],
+    [inDays(64), { state: "ok", short: "64 days", long: "Ends in 64 days" }],
+    [inDays(1.2), { state: "soon", short: "1 day", long: "Ends in 1 day" }],
+    [inDays(-2), { state: "expired", short: "Expired", long: "Expired" }],
+  ])("describes a certificate ending %s", (expiresAt, described) => {
+    expect(describeCertificate(expiresAt, now)).toEqual(described);
   });
 });
