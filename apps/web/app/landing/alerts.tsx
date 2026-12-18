@@ -24,10 +24,12 @@ export function Alerts() {
       </div>
       <div className="wrap marquee" aria-label="Works with any public website">
         <p>Watches sites built on</p>
-        <div className="marquee__track" aria-hidden="true">
-          {[...PLATFORMS, ...PLATFORMS].map((name, i) => (
-            <span key={i}>{name}</span>
-          ))}
+        <div className="marquee__view">
+          <div className="marquee__track" aria-hidden="true">
+            {[...PLATFORMS, ...PLATFORMS].map((name, i) => (
+              <span key={i}>{name}</span>
+            ))}
+          </div>
         </div>
       </div>
     </section>
