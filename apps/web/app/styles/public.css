@@ -10,6 +10,7 @@
 
 .arrow { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s var(--ease-out); }
 a:hover > .arrow, button:hover > .arrow { transform: translateX(2px); }
+.btn--primary:hover > .arrow { transform: none; }
 .btn--large { height: 48px; padding: 0 22px; font-size: 16px; }
 
 .public { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; }

@@ -41,8 +41,9 @@
 .incident__text b { font-weight: 600; }
 .incident__text span { color: #7a2d37; font-size: 13px; }
 .incident__timer { font-size: 18px; color: var(--down-ink); }
-.btn--danger { background: var(--down); color: #fff; box-shadow: 0 6px 16px -8px rgb(208 56 75 / 0.8); }
-.btn--danger:hover:not(:disabled) { background: #b92c3f; }
+.btn--danger { background: #c8364a; color: #fff; text-shadow: 0 1px 0 rgb(0 0 0 / 0.15); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 0 0 1px #9c2436, 0 1px 2px rgb(120 20 35 / 0.3), 0 8px 20px -8px rgb(160 30 50 / 0.55); }
+.btn--danger:hover:not(:disabled) { background: #b92c3f; color: #fff; }
+.btn--danger:active:not(:disabled) { box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.25), 0 0 0 1px #9c2436; }
 
 .panel { border-radius: var(--r-lg); background: var(--panel); box-shadow: var(--shadow-card); overflow: hidden; scroll-margin-top: 16px; }
 .panel__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
