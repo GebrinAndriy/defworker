@@ -12,6 +12,7 @@ import { AddClientForm } from "./add-client-form";
 import { AddSiteForm } from "./add-site-form";
 import { boardSites, openIncidents } from "./board";
 import { IncidentList } from "./incident-list";
+import { ReportLinks } from "./report-links";
 import { Sidebar } from "./sidebar";
 import { SiteBoard } from "./site-board";
 import { StatusPages } from "./status-pages";
@@ -94,6 +95,16 @@ export default async function DashboardPage() {
           </header>
           <div className="panel__body">
             <StatusPages agencySlug={account.agency.slug} appUrl={getServerEnv().APP_URL} clients={clients} readOnly={readOnly} />
+          </div>
+        </section>
+
+        <section className="panel" id="reports" aria-labelledby="reports-title">
+          <header className="panel__head">
+            <h2 id="reports-title">Weekly reports</h2>
+            <p>Monday to Sunday, UTC</p>
+          </header>
+          <div className="panel__body">
+            <ReportLinks clients={clients} />
           </div>
         </section>
 
