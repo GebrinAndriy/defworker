@@ -44,7 +44,7 @@ export function SiteBoard({ sites, incidents, readOnly }: SiteBoardProps) {
   return (
     <>
       {incidents.map((incident) => (
-        <IncidentBanner key={incident.siteId} incident={incident} alerted={!readOnly} onOpen={() => setOpenId(incident.siteId)} />
+        <IncidentBanner key={incident.id} incident={incident} readOnly={readOnly} onOpen={() => setOpenId(incident.siteId)} />
       ))}
 
       <div className="bar">

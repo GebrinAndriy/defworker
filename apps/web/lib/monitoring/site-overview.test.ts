@@ -21,6 +21,8 @@ const incident = (siteId: string, startHoursAgo: number, endHoursAgo: number | n
   startedAt: hoursAgo(startHoursAgo),
   resolvedAt: endHoursAgo === null ? null : hoursAgo(endHoursAgo),
   cause: "timeout",
+  acknowledgedAt: null,
+  acknowledgedBy: null,
 });
 
 describe("siteOverview", () => {

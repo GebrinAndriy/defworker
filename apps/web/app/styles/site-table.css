@@ -64,6 +64,7 @@
 .timeline li span { position: relative; padding-left: 14px; }
 .timeline li span::before { content: ""; position: absolute; top: 6px; left: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--up); }
 .timeline li span.timeline__dot--down::before { background: var(--down); }
+.timeline li span.timeline__dot--ack::before { background: var(--slow); }
 .drawer__remove { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
 
 @keyframes row-in { from { opacity: 0; transform: translateY(6px); } }

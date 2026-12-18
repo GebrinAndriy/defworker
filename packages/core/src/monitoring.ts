@@ -27,10 +27,15 @@ export interface IncidentRecord {
   startedAt: Date;
   resolvedAt: Date | null;
   cause: CheckFailure;
+  acknowledgedAt: Date | null;
+  // The email of whoever acknowledged it; null when nobody did or their account is gone.
+  acknowledgedBy: string | null;
 }
 
 export interface MonitoringRepository {
   healthByAgency(agencyId: string): Promise<SiteHealth[]>;
   // Incidents still open or resolved after `since`, newest first.
   incidentsSince(agencyId: string, since: Date): Promise<IncidentRecord[]>;
+  // Only an open, not yet acknowledged incident of the agency's own sites can be acknowledged.
+  acknowledge(agencyId: string, incidentId: string, userId: string, at: Date): Promise<boolean>;
 }

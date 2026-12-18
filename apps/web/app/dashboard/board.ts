@@ -4,7 +4,7 @@ import type { SiteOverview } from "@/lib/monitoring/site-overview";
 export interface BoardEvent {
   at: string;
   text: string;
-  tone: "down" | "up";
+  tone: "down" | "up" | "ack";
 }
 
 export interface BoardSite {
@@ -17,10 +17,18 @@ export interface BoardSite {
 }
 
 export interface OpenIncident {
+  id: string;
   siteId: string;
   siteName: string;
   startedAt: string;
   cause: string;
+  // "anna@northlane.studio at 03:14 UTC", or null while nobody has taken it.
+  acknowledged: string | null;
+}
+
+function acknowledgement(incident: IncidentRecord): string | null {
+  if (!incident.acknowledgedAt) return null;
+  return `${incident.acknowledgedBy ?? "a former member"} at ${formatUtcMinute(incident.acknowledgedAt).slice(11)}`;
 }
 
 // The board is a client component, so dates and causes are turned into text on the server.
@@ -33,9 +41,12 @@ export function boardSites(clients: Client[], sites: Site[], overviews: Readonly
       .filter((incident) => incident.siteId === site.id)
       .flatMap((incident): BoardEvent[] => {
         const down: BoardEvent = { at: formatUtcMinute(incident.startedAt), text: `Went down: ${describeCause(incident.cause)}`, tone: "down" };
-        if (!incident.resolvedAt) return [down];
+        const acked: BoardEvent[] = incident.acknowledgedAt
+          ? [{ at: formatUtcMinute(incident.acknowledgedAt), text: `Acknowledged by ${incident.acknowledgedBy ?? "a former member"}`, tone: "ack" }]
+          : [];
+        if (!incident.resolvedAt) return [...acked, down];
         const duration = formatDuration(incident.resolvedAt.getTime() - incident.startedAt.getTime());
-        return [{ at: formatUtcMinute(incident.resolvedAt), text: `Back up after ${duration}`, tone: "up" }, down];
+        return [{ at: formatUtcMinute(incident.resolvedAt), text: `Back up after ${duration}`, tone: "up" }, ...acked, down];
       });
     return [{ id: site.id, name: site.name, url: site.url, clientName: clientNames.get(site.clientId) ?? "", overview, events }];
   });
@@ -44,6 +55,13 @@ export function boardSites(clients: Client[], sites: Site[], overviews: Readonly
 export function openIncidents(incidents: IncidentRecord[]): OpenIncident[] {
   return incidents
     .filter((incident) => !incident.resolvedAt)
-    .map((incident) => ({ siteId: incident.siteId, siteName: incident.siteName, startedAt: incident.startedAt.toISOString(), cause: describeCause(incident.cause) }));
+    .map((incident) => ({
+      id: incident.id,
+      siteId: incident.siteId,
+      siteName: incident.siteName,
+      startedAt: incident.startedAt.toISOString(),
+      cause: describeCause(incident.cause),
+      acknowledged: acknowledgement(incident),
+    }));
 }
 

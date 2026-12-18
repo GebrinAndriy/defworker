@@ -1,7 +1,7 @@
 import { RECENT_CHECKS, type LastCheck, type MonitoringRepository } from "@defworker/core";
-import { and, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, exists, gt, isNull, or, sql } from "drizzle-orm";
 import type { Database } from "../database";
-import { checks, incidents, sites } from "../schema";
+import { checks, incidents, sites, users } from "../schema";
 
 export function createMonitoringRepository(db: Database): MonitoringRepository {
   return {
@@ -42,11 +42,24 @@ export function createMonitoringRepository(db: Database): MonitoringRepository {
           startedAt: incidents.startedAt,
           resolvedAt: incidents.resolvedAt,
           cause: incidents.cause,
+          acknowledgedAt: incidents.acknowledgedAt,
+          acknowledgedBy: users.email,
         })
         .from(incidents)
         .innerJoin(sites, eq(sites.id, incidents.siteId))
+        .leftJoin(users, eq(users.id, incidents.acknowledgedBy))
         .where(and(eq(sites.agencyId, agencyId), or(isNull(incidents.resolvedAt), gt(incidents.resolvedAt, since))))
         .orderBy(desc(incidents.startedAt));
+    },
+
+    async acknowledge(agencyId, incidentId, userId, at) {
+      const ownSite = db.select({ id: sites.id }).from(sites).where(and(eq(sites.id, incidents.siteId), eq(sites.agencyId, agencyId)));
+      const updated = await db
+        .update(incidents)
+        .set({ acknowledgedAt: at, acknowledgedBy: userId })
+        .where(and(eq(incidents.id, incidentId), isNull(incidents.resolvedAt), isNull(incidents.acknowledgedAt), exists(ownSite)))
+        .returning({ id: incidents.id });
+      return updated.length > 0;
     },
   };
 }
