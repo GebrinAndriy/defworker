@@ -9,6 +9,14 @@ const SITES = [
 ];
 const DAYS = 90;
 
+const dayPosition = (day: number) => `${((day / DAYS) * 100).toFixed(3)}%`;
+
+// One painted strip per site instead of 90 elements: the bars are a mask, the bad days are colour stops.
+function dayColors(dips: readonly number[]): string {
+  const marks = dips.map((day) => `linear-gradient(to right, transparent ${dayPosition(day)}, var(--slow) 0 ${dayPosition(day + 1)}, transparent 0)`);
+  return [...marks, "linear-gradient(#33b582, #33b582)"].join(", ");
+}
+
 export function StatusPages() {
   return (
     <section className="section" id="status" aria-labelledby="status-title">
@@ -33,17 +41,13 @@ export function StatusPages() {
               <span className="mono">Last 90 days</span>
             </div>
             <p className="status__ok">All sites are up</p>
-            {SITES.map((row) => (
+            {SITES.map((row, index) => (
               <div className="status__row" key={row.site}>
                 <span>
                   <b>{row.site}</b>
                   <small>{row.uptime} uptime</small>
                 </span>
-                <span className="days">
-                  {Array.from({ length: DAYS }, (_, day) => (
-                    <i key={day} className={row.dips.includes(day) ? "dip" : undefined} style={{ "--d": day } as React.CSSProperties} />
-                  ))}
-                </span>
+                <span className="days" style={{ backgroundImage: dayColors(row.dips), "--i": index } as React.CSSProperties} />
               </div>
             ))}
             <p className="status__note">

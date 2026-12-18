@@ -108,9 +108,7 @@
 .status__row > span:first-child { display: flex; justify-content: space-between; }
 .status__row b { font-weight: 500; }
 .status__row small { color: var(--ink-3); font-size: 12px; }
-.days { display: flex; gap: 1px; height: 22px; }
-.days i { flex: 1; border-radius: 1px; background: #33b582; transform-origin: bottom; animation: grow 0.5s var(--ease-out) both; animation-delay: calc(var(--d) * 8ms); }
-.days i.dip { background: var(--slow); }
+.days { --day: calc(100% / 90); display: block; height: 22px; mask-image: repeating-linear-gradient(to right, #000 0 calc(var(--day) - 1px), transparent 0 var(--day)); animation: sweep 0.9s var(--ease-out) both; animation-delay: calc(var(--i) * 90ms); }
 .status__note { padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink-2); }
 .status__note b { display: block; color: var(--ink); font-weight: 500; }
 
@@ -164,6 +162,7 @@
 @keyframes ripple { 0% { transform: scale(1); opacity: 0.45; } 70%, 100% { transform: scale(1.35, 1.8); opacity: 0; } }
 @keyframes node-lift { 0%, 30%, 100% { transform: none; } 10% { transform: translateY(-2px); } }
 @keyframes node-ring { 0%, 30%, 100% { opacity: 0; } 10% { opacity: 1; } }
+@keyframes sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes grow { from { transform: scaleY(0.1); } }
 @keyframes flow { to { stroke-dashoffset: -22; } }
 @keyframes slide { to { transform: translateX(-50%); } }
