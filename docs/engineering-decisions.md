@@ -294,3 +294,12 @@ when. It only records ownership: DefWorker sends one alert when a site goes down
 back, so there are no repeated alerts to silence yet. The update is one statement that also checks
 the incident is open, not yet acknowledged and on one of the agency's own sites, so two people
 clicking at once leave the first name in place.
+
+## Certificate checks run on Vercel, not in the Worker
+A Cloudflare Worker's `fetch` does not expose the server's certificate, so the expiry date is read by
+a Node function on Vercel that opens a TLS connection and reads `valid_to`. Vercel Cron calls it once
+a day with a bearer secret (`CRON_SECRET`); the route refuses every call while the secret is unset.
+Each run checks https sites not checked in the last 20 hours, ten at a time, and connects only to an
+address that passed the same public-address check as the uptime checks. A certificate that could not
+be read is stored as unknown and tried again the next day. Expiry alerts are a later step: for now
+the dashboard shows the days left and a "SSL soon" filter for anything within 14 days.

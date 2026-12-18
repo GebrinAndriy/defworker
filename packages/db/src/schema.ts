@@ -100,6 +100,8 @@ export const sites = pgTable(
     failingSince: timestamp("failing_since", { withTimezone: true }),
     recoveringSince: timestamp("recovering_since", { withTimezone: true }),
     failureCause: checkFailure("failure_cause"),
+    certExpiresAt: timestamp("cert_expires_at", { withTimezone: true }),
+    certCheckedAt: timestamp("cert_checked_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

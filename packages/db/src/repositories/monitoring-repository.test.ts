@@ -51,6 +51,7 @@ describe("monitoring repository", () => {
       siteId: checked,
       status: "suspected",
       monitoredSince: minutesAgo(600),
+      certExpiresAt: null,
       lastCheck: { checkedAt: minutesAgo(1), outcome: "down", failure: "timeout", statusCode: null, responseMs: 10_000 },
       recentChecks: [
         { checkedAt: minutesAgo(6), outcome: "up", failure: null, statusCode: 200, responseMs: 210 },

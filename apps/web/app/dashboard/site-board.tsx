@@ -5,12 +5,13 @@ import type { BoardSite, OpenIncident } from "./board";
 import { IncidentBanner } from "./incident-banner";
 import { SiteDrawer } from "./site-drawer";
 
-type Filter = "all" | "down" | "unsteady";
+type Filter = "all" | "down" | "unsteady" | "certificate";
 
 const FILTERS: { id: Filter; label: string; matches: (site: BoardSite) => boolean }[] = [
   { id: "all", label: "All", matches: () => true },
   { id: "down", label: "Down", matches: (site) => site.overview.status === "down" },
   { id: "unsteady", label: "Unsteady", matches: (site) => site.overview.status !== "up" || site.overview.checks.some((mark) => mark !== "up") },
+  { id: "certificate", label: "SSL soon", matches: (site) => site.overview.certificate.state === "soon" || site.overview.certificate.state === "expired" },
 ];
 
 interface SiteBoardProps {
@@ -71,6 +72,7 @@ export function SiteBoard({ sites, incidents, readOnly }: SiteBoardProps) {
           <span role="columnheader">Site</span>
           <span role="columnheader">Last 30 checks</span>
           <span role="columnheader">Response</span>
+          <span role="columnheader">SSL</span>
           <span role="columnheader">Uptime, 30 days</span>
           <span role="columnheader">Status</span>
         </div>
@@ -101,6 +103,9 @@ export function SiteBoard({ sites, incidents, readOnly }: SiteBoardProps) {
             </span>
             <span className={`ms${site.overview.status === "down" ? " ms--down" : ""}`} role="cell">
               {site.overview.response}
+            </span>
+            <span className={`ms ssl ssl--${site.overview.certificate.state}`} role="cell" title={`Certificate: ${site.overview.certificate.long}`}>
+              {site.overview.certificate.short}
             </span>
             <span className="ms" role="cell">
               {site.overview.uptime ?? "–"}

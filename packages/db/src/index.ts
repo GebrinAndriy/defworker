@@ -5,6 +5,7 @@ export { createCheckRepository } from "./repositories/check-repository";
 export { createTelegramChatRepository, createTelegramInbox } from "./repositories/telegram-repository";
 export { createMonitoringRepository } from "./repositories/monitoring-repository";
 export { createNotificationRepository } from "./repositories/notification-repository";
+export { createCertificateRepository } from "./repositories/certificate-repository";
 export { createClientRepository } from "./repositories/client-repository";
 export { createOwnerAccountRepository } from "./repositories/owner-account-repository";
 export { createPendingSignUpRepository } from "./repositories/pending-sign-up-repository";

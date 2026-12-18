@@ -38,3 +38,5 @@ export type { TelegramChat, TelegramChatLinker, TelegramInbox, TelegramInboxDeps
 export type { ConnectedChat, TelegramChatRepository } from "./telegram/telegram-chats";
 export { STATUS_PAGE_DAYS, dayMarks, publishStatusPage, sitesDown, toStatusSlug, type DayMark } from "./status-page";
 export type { StatusPageData, StatusPageIncident, StatusPageRepository, StatusPageSite } from "./status-page-repository";
+export { CERTIFICATE_RECHECK_HOURS, CERTIFICATE_WARNING_DAYS, certificateStatus, runCertificateChecks } from "./certificates";
+export type { CertificateRepository, CertificateState, CertificateStatus, CertificateTarget, ReadCertificate } from "./certificates";

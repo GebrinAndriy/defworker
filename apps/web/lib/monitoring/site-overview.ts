@@ -1,4 +1,4 @@
-import { describeCause, formatUptime, uptimeBasisPoints, type IncidentRecord, type LastCheck, type SiteHealth, type SiteStatus } from "@defworker/core";
+import { certificateStatus, describeCause, formatUptime, uptimeBasisPoints, type CertificateState, type IncidentRecord, type LastCheck, type SiteHealth, type SiteStatus } from "@defworker/core";
 
 export const UPTIME_WINDOW_DAYS = 30;
 // An answer this slow still counts as up, but the strip shows it in amber.
@@ -21,6 +21,16 @@ export interface SiteOverview {
   uptime: string | null;
   checks: CheckMark[];
   responseTimes: (number | null)[];
+  certificate: { state: CertificateState; short: string; long: string };
+}
+
+const days = (count: number) => (count === 1 ? "1 day" : `${count} days`);
+
+export function describeCertificate(expiresAt: Date | null, now: Date): SiteOverview["certificate"] {
+  const { state, daysLeft } = certificateStatus(expiresAt, now);
+  if (state === "unknown") return { state, short: "–", long: "Not checked yet" };
+  if (state === "expired") return { state, short: "Expired", long: "Expired" };
+  return { state, short: days(daysLeft ?? 0), long: `Ends in ${days(daysLeft ?? 0)}` };
 }
 
 function describeLastCheck(check: LastCheck | null): string {
@@ -54,5 +64,6 @@ export function siteOverview(health: SiteHealth, incidents: readonly IncidentRec
     uptime: uptime === null ? null : formatUptime(uptime),
     checks: health.recentChecks.map(markCheck),
     responseTimes: health.recentChecks.map((check) => (check.outcome === "up" ? check.responseMs : null)),
+    certificate: describeCertificate(health.certExpiresAt, now),
   };
 }

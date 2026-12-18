@@ -16,7 +16,7 @@ export function createMonitoringRepository(db: Database): MonitoringRepository {
         .as("recent");
 
       const [agencySites, recentRows] = await Promise.all([
-        db.select({ id: sites.id, status: sites.status, createdAt: sites.createdAt }).from(sites).where(eq(sites.agencyId, agencyId)),
+        db.select({ id: sites.id, status: sites.status, createdAt: sites.createdAt, certExpiresAt: sites.certExpiresAt }).from(sites).where(eq(sites.agencyId, agencyId)),
         db
           .select({ siteId: sites.id, checkedAt: recent.checkedAt, outcome: recent.outcome, failure: recent.failure, statusCode: recent.statusCode, responseMs: recent.responseMs })
           .from(sites)
@@ -29,7 +29,7 @@ export function createMonitoringRepository(db: Database): MonitoringRepository {
 
       return agencySites.map((site) => {
         const recentChecks = (recentBySite.get(site.id) ?? []).sort((a, b) => a.checkedAt.getTime() - b.checkedAt.getTime());
-        return { siteId: site.id, status: site.status, monitoredSince: site.createdAt, lastCheck: recentChecks.at(-1) ?? null, recentChecks };
+        return { siteId: site.id, status: site.status, monitoredSince: site.createdAt, certExpiresAt: site.certExpiresAt, lastCheck: recentChecks.at(-1) ?? null, recentChecks };
       });
     },
 
