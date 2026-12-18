@@ -1,9 +1,10 @@
 "use server";
 
-import { confirmSignUp, normalizeEmail, requestSignUp } from "@defworker/core";
+import { RATE_LIMITS, confirmSignUp, normalizeEmail, requestSignUp } from "@defworker/core";
 import { createOwnerAccountRepository, createPendingSignUpRepository, createUserRepository } from "@defworker/db";
 import { sendWithResend } from "@defworker/email";
 import { z } from "zod";
+import { clientIp, rateLimitMessage } from "@/lib/auth/rate-limit";
 import { scryptHasher } from "@/lib/auth/scrypt-hasher";
 import { generateSecretToken, hashSecretToken } from "@/lib/auth/secret-token";
 import { signUpSchema, type SignUpFields } from "@/lib/auth/sign-up-schema";
@@ -18,6 +19,7 @@ export type SignUpState =
   | { status: "idle" }
   | { status: "invalid"; values: { email: string; agencyName: string }; errors: FieldErrors }
   | { status: "send_failed"; values: { email: string; agencyName: string } }
+  | { status: "limited"; values: { email: string; agencyName: string }; message: string }
   | { status: "sent"; email: string };
 
 export async function signUpAction(_previous: SignUpState, formData: FormData): Promise<SignUpState> {
@@ -29,6 +31,13 @@ export async function signUpAction(_previous: SignUpState, formData: FormData): 
     for (const issue of parsed.error.issues) errors[issue.path[0] as keyof SignUpFields] ??= issue.message;
     return { status: "invalid", values, errors };
   }
+
+  // Each sign-up sends an email, so the email limit also stops someone flooding a stranger's inbox.
+  const limited = await rateLimitMessage([
+    { scope: "sign-up-ip", value: await clientIp(), rule: RATE_LIMITS.signUpPerIp },
+    { scope: "sign-up-email", value: normalizeEmail(parsed.data.email), rule: RATE_LIMITS.signUpPerEmail },
+  ]);
+  if (limited) return { status: "limited", values, message: limited };
 
   const db = getDb();
   const env = getServerEnv();

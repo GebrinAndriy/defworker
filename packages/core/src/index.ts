@@ -40,3 +40,5 @@ export { STATUS_PAGE_DAYS, dayMarks, publishStatusPage, sitesDown, toStatusSlug,
 export type { StatusPageData, StatusPageIncident, StatusPageRepository, StatusPageSite } from "./status-page-repository";
 export { CERTIFICATE_RECHECK_HOURS, CERTIFICATE_WARNING_DAYS, certificateStatus, runCertificateChecks } from "./certificates";
 export type { CertificateRepository, CertificateState, CertificateStatus, CertificateTarget, ReadCertificate } from "./certificates";
+export { RATE_LIMITS, consumeRateLimits, rateLimitWindow } from "./auth/rate-limit";
+export type { RateLimitCheck, RateLimitCounter, RateLimitResult, RateLimitRule, RateLimitWindow } from "./auth/rate-limit";

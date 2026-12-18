@@ -21,7 +21,7 @@ export default async function SignInPage() {
             <p>
               No account yet? <Link href="/sign-up">Create one</Link>, or look around a sample agency first.
             </p>
-            <TryDemo variant="ghost" />
+            <TryDemo className="btn btn--ghost" />
           </div>
         </div>
       </main>

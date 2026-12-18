@@ -45,6 +45,11 @@ export function SignUpForm() {
           We could not send the email. Please try again in a minute.
         </p>
       ) : null}
+      {state.status === "limited" ? (
+        <p className="alert" role="alert">
+          {state.message}
+        </p>
+      ) : null}
 
       <button className="btn btn--primary" type="submit" disabled={pending}>
         {pending ? "Sending the link…" : "Create account"}

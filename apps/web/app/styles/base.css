@@ -70,6 +70,7 @@ a:hover { color: var(--teal-2); }
 .field__hint[role="alert"], .field input[aria-invalid="true"] ~ .field__hint { color: var(--down-ink); }
 
 .alert { padding: 12px 14px; border-radius: var(--r); background: var(--down-soft); color: var(--down-ink); font-size: 14px; }
+.try-demo__alert { max-width: 28em; margin-top: 10px; }
 .notice { padding: 12px 14px; border-radius: var(--r); background: var(--up-soft); color: var(--up-ink); font-size: 14px; }
 .notice--info { background: var(--teal-soft); color: var(--teal); }
 
