@@ -64,8 +64,6 @@
 .incident-row__cause::first-letter { text-transform: uppercase; }
 .incident-row time { grid-row: 1; grid-column: 3; color: var(--ink-3); font-size: 12px; }
 
-.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
-.grid-2:has(> :only-child) { grid-template-columns: 1fr; }
 .stack-form { display: grid; gap: 12px; }
 .stack-form h3 { font-size: 15px; }
 .stack-form .btn { justify-self: start; }
@@ -82,7 +80,6 @@
   .side { display: none; }
   .main { padding: 14px 16px 48px; }
   .mobile-head { display: flex; align-items: center; justify-content: space-between; }
-  .grid-2 { grid-template-columns: 1fr; }
   .incident-row { grid-template-columns: 10px minmax(0, 1fr); }
   .incident-row time { grid-row: auto; grid-column: 2; }
 }
@@ -105,3 +102,13 @@
   .report-links li, .report-links li:has(.report-email) { grid-template-columns: 1fr auto; }
   .report-email { grid-column: 1 / -1; grid-row: 2; }
 }
+.modal { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 22px; overflow: auto; border: 0; border-radius: 18px; background: var(--panel); color: var(--ink); box-shadow: 0 24px 64px rgb(6 50 60 / 0.18), 0 0 0 1px var(--line); }
+.modal::backdrop { background: rgb(15 43 48 / 0.28); }
+.modal[open] { animation: modal-in 0.22s var(--ease-out); }
+.modal__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.modal__head h2 { font-size: 18px; }
+.modal .field__hint { min-height: 0; }
+.modal .field__hint[role="alert"] { color: var(--down-ink); }
+.modal__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.modal .stack-form .btn { justify-self: auto; }
+@keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }

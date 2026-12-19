@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
 import type { Database } from "../database";
-import { agencies, sites } from "../schema";
+import { agencies, clients, sites } from "../schema";
 import { createTestDb } from "../testing/create-test-db";
 import { createClientRepository } from "./client-repository";
 import { createSiteRepository } from "./site-repository";
@@ -105,5 +106,22 @@ describe("site repository", () => {
     await repo.deleteInAgency(agencyId, created.ok ? created.site.id : "");
 
     expect(await repo.createWithinLimit(newSite("https://b.example/"), 1)).toMatchObject({ ok: true });
+  });
+  it("adds a site with a new client in one go", async () => {
+    const created = await createSiteRepository(db).createWithNewClient({ agencyId, name: "Shop", url: "https://shop.example/", checkIntervalSeconds: 300 }, "Maple Dental", 3);
+
+    const [client] = await db.select({ id: clients.id, agencyId: clients.agencyId }).from(clients).where(eq(clients.name, "Maple Dental"));
+    expect(client).toEqual({ id: expect.any(String), agencyId });
+    expect(created).toMatchObject({ ok: true, site: { clientId: client!.id, url: "https://shop.example/" } });
+  });
+
+  it("leaves no new client behind when the site is refused", async () => {
+    const repo = createSiteRepository(db);
+    await repo.createWithinLimit(newSite("https://a.example/"), 3);
+    const site = { agencyId, name: "x", checkIntervalSeconds: 300 };
+
+    expect(await repo.createWithNewClient({ ...site, url: "https://a.example/" }, "Taken", 3)).toEqual({ ok: false, reason: "url_taken" });
+    expect(await repo.createWithNewClient({ ...site, url: "https://b.example/" }, "Over limit", 1)).toEqual({ ok: false, reason: "limit_reached" });
+    expect((await db.select({ name: clients.name }).from(clients)).map((row) => row.name)).toEqual(["Harbour & Co"]);
   });
 });

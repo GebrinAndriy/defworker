@@ -8,8 +8,7 @@ import { getServerEnv } from "@/lib/env";
 import { siteOverview, uptimeWindowStart, type SiteOverview } from "@/lib/monitoring/site-overview";
 import { Brand } from "../components/brand";
 import { signOutAction } from "./actions";
-import { AddClientForm } from "./add-client-form";
-import { AddSiteForm } from "./add-site-form";
+import { AddSiteDialog } from "./add-site-dialog";
 import { boardSites, openIncidents } from "./board";
 import { IncidentList } from "./incident-list";
 import { ReportLinks } from "./report-links";
@@ -69,12 +68,7 @@ export default async function DashboardPage() {
               <p className="top__meta">
                 {sites.length} of {FREE_PLAN_SITE_LIMIT} on the free plan
               </p>
-              <a className="btn btn--primary" href="#add">
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M8 3v10M3 8h10" />
-                </svg>
-                Add site
-              </a>
+              <AddSiteDialog clients={clients} limitReached={sites.length >= FREE_PLAN_SITE_LIMIT} limit={FREE_PLAN_SITE_LIMIT} />
             </>
           )}
         </header>
@@ -109,32 +103,14 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        <div className="grid-2">
-          <section className="panel" id="alerts" aria-labelledby="telegram-title">
-            <header className="panel__head">
-              <h2 id="telegram-title">Telegram alerts</h2>
-            </header>
-            <div className="panel__body">
-              <TelegramChats chats={telegramChats} readOnly={readOnly} />
-            </div>
-          </section>
-
-          {readOnly ? null : (
-            <section className="panel" id="add" aria-labelledby="add-title">
-              <header className="panel__head">
-                <h2 id="add-title">Add</h2>
-              </header>
-              <div className="panel__body">
-                <AddClientForm />
-                {clients.length === 0 ? null : sites.length >= FREE_PLAN_SITE_LIMIT ? (
-                  <p className="muted">You use all {FREE_PLAN_SITE_LIMIT} free sites. Remove one to add another.</p>
-                ) : (
-                  <AddSiteForm clients={clients} />
-                )}
-              </div>
-            </section>
-          )}
-        </div>
+        <section className="panel" id="alerts" aria-labelledby="telegram-title">
+          <header className="panel__head">
+            <h2 id="telegram-title">Telegram alerts</h2>
+          </header>
+          <div className="panel__body">
+            <TelegramChats chats={telegramChats} readOnly={readOnly} />
+          </div>
+        </section>
       </main>
     </div>
   );
