@@ -1,5 +1,6 @@
 import { FREE_PLAN_SITE_LIMIT } from "@defworker/core";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { Arrow } from "../components/arrow";
 import { TryDemo } from "../try-demo";
 
@@ -13,6 +14,8 @@ const ROWS = [
 const CHIP = { up: "Up", slow: "Slow", down: "Down" } as const;
 
 export function Hero() {
+  // The photo is a CSS background, which the browser finds late; this puts it in the head.
+  preload("/hero-architecture.webp", { as: "image", fetchPriority: "high" });
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="wrap hero__grid">

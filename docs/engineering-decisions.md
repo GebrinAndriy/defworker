@@ -394,3 +394,18 @@ global script. The bend is an SVG displacement filter applied through `backdrop-
 Chromium supports; every other browser keeps the CSS frosted blur the bar has anyway, so nothing
 depends on the effect. The lens is softer than the library's defaults, because a 60px bar with
 links on it smears with a card-strength bulge.
+
+## The header lens glides between links, and a repeated section link scrolls again
+A glass drop slides under the hovered link with a slight overshoot and pokes past the bar's edges,
+so the bar seems to swell where the pointer is; one element moved with `transform` rather than a
+hover style per link, which is what makes it glide instead of jump. The links are `next/link`, and
+Next ignores a link to the URL it is already on, so a second click on "Features" did nothing once
+the address ended in `#features`. The first click stays with Next; only that repeat is handled by
+scrolling to the section. Updating the hash through `history.replaceState` was tried and dropped:
+Next reacts to it and resets the scroll.
+
+## The hero photo
+The hero background is "Curved white architectural facade" by Kimon Maritz, from Unsplash under the
+Unsplash License (free for commercial use, no attribution required). It is served from `public/` as
+a 2400px WebP of about 150 KB, preloaded because a CSS background is found late, and mirrored so the
+architecture sits behind the product shot while the text keeps a plain wall behind it.

@@ -8,11 +8,27 @@
   box-shadow: 0 12px 32px -14px rgb(8 63 71 / 0.28), 0 2px 6px rgb(8 63 71 / 0.06), inset 0 1px 1px rgb(255 255 255 / 0.9), inset 0 -6px 14px rgb(255 255 255 / 0.25), inset 0 0 0 1px rgb(255 255 255 / 0.55);
   backdrop-filter: blur(16px) saturate(1.6);
 }
-.nav__links { display: flex; gap: 4px; margin: 0 auto; font-size: 14px; }
-.nav__links a { padding: 8px 14px; border-radius: 999px; transition: color 0.15s, background-color 0.15s; }
-.nav__links a:hover { background: rgb(255 255 255 / 0.55); }
+.nav__links { position: relative; display: flex; gap: 4px; align-self: stretch; align-items: center; margin: 0 auto; font-size: 14px; }
+.nav__links a { position: relative; z-index: 1; padding: 8px 14px; border-radius: 999px; }
+.nav__links a:focus-visible { outline: none; }
+/* A glass drop that glides between links and pokes out past the bar, as if the bar swells there. */
+.nav__lens {
+  position: absolute; top: -5px; bottom: -5px; left: 0; width: 0; pointer-events: none; opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.5, 1), width 0.55s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.2s;
+}
+.nav__lens[data-visible] { opacity: 1; }
+.nav__lens[data-entering] { transition: opacity 0.2s; }
+.nav__lens-body {
+  position: absolute; inset: 0; border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.55));
+  box-shadow: 0 10px 22px -10px rgb(8 63 71 / 0.35), 0 1px 3px rgb(8 63 71 / 0.1), inset 0 1px 1px #fff, inset 0 -3px 8px rgb(8 63 71 / 0.06), inset 0 0 0 1px rgb(255 255 255 / 0.7);
+  animation: lens-squish 0.55s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.nav__lens[data-entering] .nav__lens-body { animation: lens-pop 0.35s cubic-bezier(0.3, 1.35, 0.5, 1); }
+@keyframes lens-squish { 0% { transform: scale(1.14, 0.86); } 100% { transform: none; } }
+@keyframes lens-pop { 0% { transform: scale(0.7); } 100% { transform: none; } }
 .nav__links a, .nav__signin { color: var(--ink); text-decoration: none; transition: color 0.15s; }
-.nav__links a:hover, .nav__signin:hover { color: var(--teal-2); }
+.nav__links a:hover, .nav__links a:focus-visible, .nav__signin:hover { color: var(--teal-2); }
 .nav__actions { display: flex; align-items: center; gap: 18px; font-size: 14px; }
 .nav__actions .btn { height: 40px; padding: 0 20px; border-radius: 999px; font-size: 14px; }
 
