@@ -66,7 +66,7 @@
 .speed--average { color: var(--slow-ink); }
 .speed--poor { color: var(--down-ink); }
 .speed__bars { display: flex; align-items: flex-end; justify-content: flex-end; gap: 4px; height: 32px; }
-.speed__bars i { width: 8px; height: var(--h); border-radius: 2px; background: var(--teal-soft); }
+.speed__bars i { width: 8px; height: var(--h); border-radius: 2px; background: rgb(6 82 92 / 0.22); }
 .speed__bars i:last-child { background: var(--teal); }
 .speed p { grid-column: 1 / -1; margin: 0; color: var(--ink-3); font-size: 13px; }
 .timeline { list-style: none; display: grid; margin: 0; padding: 0; }
