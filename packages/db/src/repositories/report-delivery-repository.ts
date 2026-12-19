@@ -28,7 +28,7 @@ export function createReportDeliveryRepository(db: Database): ReportDeliveryRepo
         .onConflictDoUpdate({
           target: [reportDeliveries.clientId, reportDeliveries.weekStart],
           set: { claimedAt: now },
-          setWhere: sql`${reportDeliveries.sentAt} is null and ${reportDeliveries.claimedAt} < ${new Date(now.getTime() - REPORT_CLAIM_TTL_MS)}`,
+          setWhere: sql`${reportDeliveries.sentAt} is null and ${reportDeliveries.claimedAt} < ${new Date(now.getTime() - REPORT_CLAIM_TTL_MS).toISOString()}`,
         })
         .returning({ clientId: reportDeliveries.clientId });
       return claimed.length > 0;
