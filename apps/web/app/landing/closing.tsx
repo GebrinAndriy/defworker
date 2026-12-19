@@ -8,18 +8,20 @@ export function Closing() {
     <>
       <section className="section cta" aria-labelledby="cta-title">
         <div className="wrap">
-          <h2 id="cta-title">
-            Start monitoring
-            <br />
-            your client websites
-          </h2>
-          <p className="muted">Free for {FREE_PLAN_SITE_LIMIT} sites. No card needed.</p>
-          <Link className="cta__bar" href="/sign-up">
-            Start watching your sites
-            <span className="cta__go">
-              <Arrow />
-            </span>
-          </Link>
+          <div className="cta__panel">
+            <h2 id="cta-title">
+              Start monitoring
+              <br />
+              your client websites
+            </h2>
+            <p className="muted">Free for {FREE_PLAN_SITE_LIMIT} sites. No card needed.</p>
+            <Link className="cta__bar" href="/sign-up">
+              Start watching your sites
+              <span className="cta__go">
+                <Arrow />
+              </span>
+            </Link>
+          </div>
         </div>
       </section>
       <footer className="footer">

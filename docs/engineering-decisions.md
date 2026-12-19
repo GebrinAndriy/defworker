@@ -409,3 +409,16 @@ The hero background is "Curved white architectural facade" by Kimon Maritz, from
 Unsplash License (free for commercial use, no attribution required). It is served from `public/` as
 a 2400px WebP of about 150 KB, preloaded because a CSS background is found late, and mirrored so the
 architecture sits behind the product shot while the text keeps a plain wall behind it.
+
+## The alerts section shows the bot's real messages
+The landing page's alerts section used to be a hub diagram. It now shows a Telegram chat and an email
+worded like the messages `incident-telegram.ts` and `incident-email.ts` actually send, so the page
+cannot promise something the bot does not do; the old copy said each alert names the client, which
+it never did. The coloured dots stand in for the bot's emoji, and the three messages arrive in one
+nine-second sequence that pauses off screen. Under reduced motion they are simply all there.
+
+## The night section and the closing panel use photos too
+The teal "Sleep through false alarms" section sits on "A tall building with a sky in the background"
+by Uran Wang (Unsplash License), a 1920px WebP of about 205 KB under a teal overlay that keeps the
+white text above 4.5:1. The closing call to action reuses the hero photo, cropped lower, so the page
+ends on the image it opens with and loads no third photo.

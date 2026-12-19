@@ -41,7 +41,10 @@
 .card__art { display: grid; place-items: center; min-height: 300px; margin-top: 18px; padding: 32px; border-radius: 22px;
   background: radial-gradient(70% 60% at 20% 10%, #fff, transparent 70%), linear-gradient(160deg, #e4eeeb, #cfe0dc); }
 
-.night { padding: 140px 0; background: var(--teal); color: #f7f9f8; }
+.night { position: relative; isolation: isolate; overflow: hidden; padding: 140px 0; background: var(--teal); color: #f7f9f8; }
+.night::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("/night-architecture.webp") 50% 40% / cover no-repeat; }
+/* Teal over the photo keeps the brand colour and the white text above 4.5:1. */
+.night::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(6 82 92 / 0.94) 0%, rgb(6 82 92 / 0.86) 45%, rgb(6 82 92 / 0.62) 100%); }
 .night h2 { color: #fff; font-size: clamp(40px, 3.4vw + 12px, 72px); }
 .night .lead { color: #c1d0d2; }
 
@@ -58,8 +61,12 @@
 .ticks--plan { font-size: 14px; }
 
 .cta { padding-top: 40px; }
-.cta .muted { margin-top: 12px; color: var(--ink-2); }
-.cta__bar { display: flex; align-items: center; justify-content: space-between; margin-top: 32px; padding: 12px 12px 12px 32px; border-radius: 99px; background: #075560; color: #fff; font-size: clamp(20px, 1.4vw + 10px, 28px); font-weight: 600; letter-spacing: -0.02em; text-decoration: none; text-shadow: 0 1px 0 rgb(0 0 0 / 0.15);
+/* The hero photo again, cropped lower, so the page closes on the image it opened with. */
+.cta__panel { position: relative; isolation: isolate; overflow: hidden; padding: 88px 72px; border-radius: 28px; box-shadow: 0 0 0 1px rgb(6 82 92 / 0.06), 0 40px 80px -48px rgb(6 50 60 / 0.45); }
+.cta__panel::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("/hero-architecture.webp") 0 78% / cover no-repeat; transform: scaleX(-1); }
+.cta__panel::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(247 249 248 / 0.94) 0%, rgb(247 249 248 / 0.75) 42%, rgb(247 249 248 / 0.05) 78%); }
+.cta .muted { margin-top: 14px; color: var(--ink-2); font-size: 17px; }
+.cta__bar { display: flex; max-width: 560px; align-items: center; justify-content: space-between; margin-top: 32px; padding: 12px 12px 12px 32px; border-radius: 99px; background: #075560; color: #fff; font-size: clamp(20px, 1.4vw + 10px, 28px); font-weight: 600; letter-spacing: -0.02em; text-decoration: none; text-shadow: 0 1px 0 rgb(0 0 0 / 0.15);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 0 0 1px #053a41, 0 1px 2px rgb(5 46 52 / 0.3), 0 18px 40px -18px rgb(5 46 52 / 0.65);
   transition: background-color 0.2s, box-shadow 0.2s var(--ease-out), transform 0.16s var(--ease-out); }
 .cta__bar:hover { background: #086470; color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.26), inset 0 -2px 0 rgb(0 0 0 / 0.18), 0 0 0 1px #053a41, 0 2px 4px rgb(5 46 52 / 0.3), 0 24px 48px -18px rgb(5 46 52 / 0.7); }
@@ -91,6 +98,9 @@
   .cards { grid-template-columns: 1fr; }
   .section { padding: 72px 0; }
   .night { padding: 88px 0; }
+  .night::after { background: rgb(6 82 92 / 0.9); }
+  .cta__panel { padding: 48px 24px; }
+  .cta__panel::after { background: linear-gradient(180deg, rgb(247 249 248 / 0.92) 0%, rgb(247 249 248 / 0.8) 60%, rgb(247 249 248 / 0.55) 100%); }
   .footer__grid { grid-template-columns: 1fr 1fr; }
   .footer__grid > :first-child { grid-column: 1 / -1; }
 }

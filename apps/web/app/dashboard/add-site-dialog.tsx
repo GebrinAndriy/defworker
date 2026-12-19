@@ -98,7 +98,7 @@ export function AddSiteDialog({ clients, limitReached, limit }: Props) {
             )}
 
             <p className="field__hint" id="site-error" role={error ? "alert" : undefined}>
-              {error?.message ?? "We check it every minute and alert you when it goes down."}
+              {error?.message ?? "We check it every 5 minutes and alert you when it goes down."}
             </p>
             <div className="modal__actions">
               <button className="btn btn--ghost" type="button" onClick={() => dialogRef.current?.close()}>
