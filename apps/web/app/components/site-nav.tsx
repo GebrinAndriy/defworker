@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Brand } from "./brand";
 import { GlassPanel } from "./glass-panel";
+import { NavLinks } from "./nav-links";
 
 const LINKS = [
   { href: "/#product", label: "Product" },
@@ -17,13 +18,7 @@ export function SiteNav() {
     <header className="nav">
       <GlassPanel className="nav__bar" options={GLASS}>
         <Brand />
-        <nav className="nav__links" aria-label="Main">
-          {LINKS.map((link) => (
-            <Link key={link.href} href={link.href}>
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <NavLinks links={LINKS} />
         <div className="nav__actions">
           <Link className="nav__signin" href="/sign-in">
             Sign in

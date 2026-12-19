@@ -1,4 +1,13 @@
-.hero { padding: 56px 0 96px; }
+/* Pulled up under the floating header, so the glass bar has the photo to bend. */
+.hero { position: relative; isolation: isolate; margin-top: -72px; padding: 128px 0 96px; }
+/* Mirrored, so the curves sit behind the product shot and the plain wall behind the text. */
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("/hero-architecture.webp") 0 30% / cover no-repeat; transform: scaleX(-1); }
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(180deg, transparent 50%, var(--bg) 100%),
+    linear-gradient(90deg, rgb(247 249 248 / 0.88) 0%, rgb(247 249 248 / 0.6) 34%, rgb(247 249 248 / 0) 62%);
+}
 .hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: 64px; }
 .hero h1 { margin-top: 26px; font-size: clamp(40px, 2.6vw + 22px, 64px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 620; }
 .hl { position: relative; white-space: nowrap; background: linear-gradient(transparent 62%, #c6ecd9 62%, #c6ecd9 92%, transparent 92%) no-repeat 0 0 / 0% 100%; animation: hl-in 0.9s 0.55s var(--ease-out) forwards; }
@@ -77,9 +86,16 @@
 
 @media (max-width: 960px) {
   .hero__grid, .split, .faq { grid-template-columns: 1fr; gap: 40px; }
+  .hero::before { background-position: 30% 0; background-size: auto 760px; }
+  .hero::after { background: linear-gradient(180deg, rgb(247 249 248 / 0.5) 0%, rgb(247 249 248 / 0.88) 45%, var(--bg) 75%); }
   .cards { grid-template-columns: 1fr; }
   .section { padding: 72px 0; }
   .night { padding: 88px 0; }
   .footer__grid { grid-template-columns: 1fr 1fr; }
   .footer__grid > :first-child { grid-column: 1 / -1; }
+}
+
+/* Matches the shorter header below 880px. */
+@media (max-width: 880px) {
+  .hero { margin-top: -62px; padding-top: 102px; }
 }
