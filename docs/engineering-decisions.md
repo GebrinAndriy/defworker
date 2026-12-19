@@ -379,3 +379,10 @@ client form followed by a site form. The new client is inserted in the same tran
 site: when the site is refused (address taken, plan limit), the transaction rolls back and no empty
 client is left behind. The form is submitted from `onSubmit` rather than as a form `action`, because
 React resets an action form after every submit, which would clear the fields after an error.
+
+## The dashboard notices a new Telegram chat by polling its link
+The bot reads Telegram from the Worker once a minute, so the web app never hears about a new chat
+directly. While a connect link is open, the page asks every 4 seconds whether that link still
+exists; connecting a chat deletes it, and the first answer that it is gone re-renders the dashboard
+with the new chat. The page sends the token's hash, never the token: the hash can only tell whether
+the link was used and cannot connect a chat. Polling stops when the link expires after 15 minutes.

@@ -36,6 +36,17 @@ describe("telegram repositories", () => {
     expect(await connectWith("hash-1")).toBeNull();
   });
 
+  it("reports a link as pending until a chat uses it, and only to its own agency", async () => {
+    const repo = createTelegramChatRepository(db);
+    const [other] = await db.insert(agencies).values({ name: "Other", slug: "other" }).returning({ id: agencies.id });
+    await repo.createLinkToken(agencyId, "hash-1", minutesFromNow(15), now);
+
+    expect(await repo.isLinkPending(agencyId, "hash-1")).toBe(true);
+    expect(await repo.isLinkPending(other!.id, "hash-1")).toBe(false);
+    await connectWith("hash-1");
+    expect(await repo.isLinkPending(agencyId, "hash-1")).toBe(false);
+  });
+
   it("refuses an expired link and removes it", async () => {
     await createTelegramChatRepository(db).createLinkToken(agencyId, "hash-1", minutesFromNow(15), now);
 

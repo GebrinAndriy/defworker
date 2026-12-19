@@ -45,6 +45,14 @@ export function createTelegramChatRepository(db: Database): TelegramChatReposito
       await db.insert(telegramLinkTokens).values({ agencyId, tokenHash, expiresAt });
     },
 
+    async isLinkPending(agencyId, tokenHash) {
+      const [link] = await db
+        .select({ tokenHash: telegramLinkTokens.tokenHash })
+        .from(telegramLinkTokens)
+        .where(and(eq(telegramLinkTokens.agencyId, agencyId), eq(telegramLinkTokens.tokenHash, tokenHash)));
+      return Boolean(link);
+    },
+
     async listByAgency(agencyId) {
       return db
         .select({ chatId: telegramChats.chatId, title: telegramChats.title, connectedAt: telegramChats.connectedAt })
