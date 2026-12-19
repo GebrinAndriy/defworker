@@ -386,3 +386,11 @@ directly. While a connect link is open, the page asks every 4 seconds whether th
 exists; connecting a chat deletes it, and the first answer that it is gone re-renders the dashboard
 with the new chat. The page sends the token's hash, never the token: the hash can only tell whether
 the link was used and cannot connect a chat. Polling stops when the link expires after 15 minutes.
+
+## The site header is liquid glass, as a progressive enhancement
+The header floats as a glass pill that bends the page behind its rim, adapted from the MIT-licensed
+[liquid-glass](https://github.com/deepika-builds/liquid-glass) into a typed module instead of a
+global script. The bend is an SVG displacement filter applied through `backdrop-filter`, which only
+Chromium supports; every other browser keeps the CSS frosted blur the bar has anyway, so nothing
+depends on the effect. The lens is softer than the library's defaults, because a 60px bar with
+links on it smears with a card-strength bulge.
