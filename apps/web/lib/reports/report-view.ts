@@ -11,6 +11,7 @@ export interface ReportSiteView {
   uptime: string;
   outages: string;
   response: string;
+  speed: string;
   certificate: string;
 }
 
@@ -52,6 +53,7 @@ export function reportView(report: WeeklyReport, now: Date): ReportView {
       uptime: site.uptimeBp === null ? "Added later" : formatUptime(site.uptimeBp),
       outages: site.outages === 0 ? "None" : `${site.outages} (${formatDuration(site.downMs)})`,
       response: site.avgResponseMs === null ? "–" : `${site.avgResponseMs} ms`,
+      speed: site.speedScore === null ? "–" : `${site.speedScore} of 100`,
       certificate: certificateText(site.certExpiresAt, week.end),
     })),
     outages: report.outages.map((outage, i) => ({

@@ -250,3 +250,17 @@ export const reportDeliveries = pgTable(
   },
   (table) => [primaryKey({ columns: [table.clientId, table.weekStart] })],
 );
+
+// One row per weekly PageSpeed run; a failed run keeps empty figures so the site waits for next week.
+export const speedResults = pgTable(
+  "speed_results",
+  {
+    siteId: uuid("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    measuredAt: timestamp("measured_at", { withTimezone: true }).notNull(),
+    score: smallint("score"),
+    lcpMs: integer("lcp_ms"),
+  },
+  (table) => [primaryKey({ columns: [table.siteId, table.measuredAt] })],
+);

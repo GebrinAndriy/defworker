@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Database } from "../database";
-import { agencies, checks, clients, incidents, notifications, pendingSignUps, sessions, sites, telegramLinkTokens, users } from "../schema";
+import { agencies, checks, clients, incidents, notifications, pendingSignUps, sessions, sites, speedResults, telegramLinkTokens, users } from "../schema";
 import { createTestDb } from "../testing/create-test-db";
 import { createRetentionRepository } from "./retention-repository";
 
@@ -77,5 +77,17 @@ describe("retention repository", () => {
     expect((await db.select().from(incidents)).map((row) => row.id).sort()).toEqual([open!.id, recent!.id].sort());
     expect(await repo.deleteNotificationsCreatedBefore(daysAgo(30))).toBe(0);
     expect(await repo.deleteNotificationsCreatedBefore(daysAgo(5))).toBe(1);
+  });
+  it("deletes speed runs older than the cut-off", async () => {
+    const [agency] = await db.insert(agencies).values({ name: "Speedy", slug: "speedy" }).returning({ id: agencies.id });
+    const [client] = await db.insert(clients).values({ agencyId: agency!.id, name: "Client" }).returning({ id: clients.id });
+    const [site] = await db.insert(sites).values({ agencyId: agency!.id, clientId: client!.id, name: "Shop", url: "https://shop.example/", checkIntervalSeconds: 300 }).returning({ id: sites.id });
+    await db.insert(speedResults).values([
+      { siteId: site!.id, measuredAt: daysAgo(200), score: 70, lcpMs: 3000 },
+      { siteId: site!.id, measuredAt: daysAgo(7), score: 90, lcpMs: 1500 },
+    ]);
+
+    expect(await createRetentionRepository(db).deleteSpeedResultsBefore(daysAgo(180))).toBe(1);
+    expect((await db.select().from(speedResults)).map((row) => row.score)).toEqual([90]);
   });
 });

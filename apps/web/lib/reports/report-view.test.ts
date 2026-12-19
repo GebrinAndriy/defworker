@@ -12,8 +12,8 @@ const report = (overrides: Partial<WeeklyReport> = {}): WeeklyReport => ({
   uptimeBp: 9998,
   downMs: 12 * 60_000,
   sites: [
-    { id: "a", name: "Main shop", url: "https://shop.example/", uptimeBp: 9988, outages: 1, downMs: 12 * 60_000, avgResponseMs: 182, certExpiresAt: new Date("2027-03-14T00:00:00Z") },
-    { id: "b", name: "Blog", url: "https://blog.example/", uptimeBp: null, outages: 0, downMs: 0, avgResponseMs: null, certExpiresAt: new Date("2026-12-10T00:00:00Z") },
+    { id: "a", name: "Main shop", url: "https://shop.example/", uptimeBp: 9988, outages: 1, downMs: 12 * 60_000, avgResponseMs: 182, speedScore: 91, certExpiresAt: new Date("2027-03-14T00:00:00Z") },
+    { id: "b", name: "Blog", url: "https://blog.example/", uptimeBp: null, outages: 0, downMs: 0, avgResponseMs: null, speedScore: null, certExpiresAt: new Date("2026-12-10T00:00:00Z") },
   ],
   outages: [{ siteName: "Main shop", startedAt: new Date("2026-12-09T03:12:00Z"), durationMs: 12 * 60_000, ongoing: false, cause: "http_status" }],
   ...overrides,
@@ -25,8 +25,8 @@ describe("reportView", () => {
 
     expect(view).toMatchObject({ period: "7 December to 13 December 2026", uptime: "99.98%", summary: "1 outage, 12 minutes down in total" });
     expect(view.sites).toEqual([
-      { id: "a", name: "Main shop", host: "shop.example", uptime: "99.88%", outages: "1 (12 minutes)", response: "182 ms", certificate: "Valid until 14 March 2027" },
-      { id: "b", name: "Blog", host: "blog.example", uptime: "Added later", outages: "None", response: "–", certificate: "Expired on 10 December 2026" },
+      { id: "a", name: "Main shop", host: "shop.example", uptime: "99.88%", outages: "1 (12 minutes)", response: "182 ms", speed: "91 of 100", certificate: "Valid until 14 March 2027" },
+      { id: "b", name: "Blog", host: "blog.example", uptime: "Added later", outages: "None", response: "–", speed: "–", certificate: "Expired on 10 December 2026" },
     ]);
     expect(view.outages[0]).toMatchObject({ when: "Wed 9 Dec, 03:12 UTC", site: "Main shop", text: "Down for 12 minutes: it answered with an error status." });
   });

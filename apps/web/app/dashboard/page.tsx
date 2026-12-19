@@ -1,5 +1,5 @@
-import { FREE_PLAN_SITE_LIMIT } from "@defworker/core";
-import { createClientRepository, createMonitoringRepository, createSiteRepository, createTelegramChatRepository } from "@defworker/db";
+import { FREE_PLAN_SITE_LIMIT, SPEED_HISTORY_WEEKS } from "@defworker/core";
+import { createClientRepository, createMonitoringRepository, createSiteRepository, createSpeedRepository, createTelegramChatRepository } from "@defworker/db";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAccount } from "@/lib/auth/current-account";
@@ -25,12 +25,13 @@ export default async function DashboardPage() {
   const db = getDb();
   const monitoring = createMonitoringRepository(db);
   const now = new Date();
-  const [clients, sites, health, incidents, telegramChats] = await Promise.all([
+  const [clients, sites, health, incidents, telegramChats, speeds] = await Promise.all([
     createClientRepository(db).listByAgency(account.agency.id),
     createSiteRepository(db).listByAgency(account.agency.id),
     monitoring.healthByAgency(account.agency.id),
     monitoring.incidentsSince(account.agency.id, uptimeWindowStart(now)),
     createTelegramChatRepository(db).listByAgency(account.agency.id),
+    createSpeedRepository(db).historyByAgency(account.agency.id, new Date(now.getTime() - SPEED_HISTORY_WEEKS * 7 * 24 * 60 * 60_000)),
   ]);
   const overviews = new Map<string, SiteOverview>(health.map((site) => [site.siteId, siteOverview(site, incidents, now)]));
   const open = openIncidents(incidents, new Set(health.filter((site) => site.status === "recovering").map((site) => site.siteId)));
@@ -78,7 +79,7 @@ export default async function DashboardPage() {
           )}
         </header>
 
-        <SiteBoard sites={boardSites(clients, sites, overviews, incidents)} incidents={open} readOnly={readOnly} />
+        <SiteBoard sites={boardSites(clients, sites, overviews, incidents, speeds)} incidents={open} readOnly={readOnly} />
 
         <section className="panel" id="incidents" aria-labelledby="incidents-title">
           <header className="panel__head">

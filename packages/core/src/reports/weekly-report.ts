@@ -15,6 +15,8 @@ export interface ReportSite {
   certExpiresAt: Date | null;
   // Mean response time of the week's successful checks, null when there were none.
   avgResponseMs: number | null;
+  // The newest PageSpeed score measured before the week ended.
+  speedScore: number | null;
 }
 
 export interface ReportData {
@@ -42,6 +44,7 @@ export interface SiteSummary {
   outages: number;
   downMs: number;
   avgResponseMs: number | null;
+  speedScore: number | null;
   certExpiresAt: Date | null;
 }
 
@@ -93,6 +96,7 @@ export function buildWeeklyReport(data: ReportData, week: ReportWeek): WeeklyRep
       outages: outages.length,
       downMs: siteDownMs,
       avgResponseMs: site.avgResponseMs,
+      speedScore: site.speedScore,
       certExpiresAt: site.certExpiresAt,
     };
   });

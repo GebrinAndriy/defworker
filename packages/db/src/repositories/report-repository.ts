@@ -1,7 +1,7 @@
 import type { ReportRepository } from "@defworker/core";
-import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import type { Database } from "../database";
-import { agencies, agencyMembers, checks, clients, incidents, sites, users } from "../schema";
+import { agencies, agencyMembers, checks, clients, incidents, sites, speedResults, users } from "../schema";
 
 export function createReportRepository(db: Database): ReportRepository {
   return {
@@ -34,7 +34,7 @@ export function createReportRepository(db: Database): ReportRepository {
       const siteIds = clientSites.map((site) => site.id);
       if (siteIds.length === 0) return { ...client, sites: [], outages: [] };
 
-      const [outages, responses] = await Promise.all([
+      const [outages, responses, speeds] = await Promise.all([
         db
           .select({ siteId: incidents.siteId, startedAt: incidents.startedAt, resolvedAt: incidents.resolvedAt, cause: incidents.cause })
           .from(incidents)
@@ -45,9 +45,15 @@ export function createReportRepository(db: Database): ReportRepository {
           .from(checks)
           .where(and(inArray(checks.siteId, siteIds), eq(checks.outcome, "up"), gte(checks.checkedAt, start), lt(checks.checkedAt, end)))
           .groupBy(checks.siteId),
+        db
+          .selectDistinctOn([speedResults.siteId], { siteId: speedResults.siteId, score: speedResults.score })
+          .from(speedResults)
+          .where(and(inArray(speedResults.siteId, siteIds), isNotNull(speedResults.score), lt(speedResults.measuredAt, end)))
+          .orderBy(speedResults.siteId, desc(speedResults.measuredAt)),
       ]);
       const avg = new Map(responses.map((row) => [row.siteId, row.avgMs]));
-      return { ...client, sites: clientSites.map((site) => ({ ...site, avgResponseMs: avg.get(site.id) ?? null })), outages };
+      const speed = new Map(speeds.map((row) => [row.siteId, row.score]));
+      return { ...client, sites: clientSites.map((site) => ({ ...site, avgResponseMs: avg.get(site.id) ?? null, speedScore: speed.get(site.id) ?? null })), outages };
     },
   };
 }

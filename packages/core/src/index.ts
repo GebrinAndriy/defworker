@@ -50,3 +50,5 @@ export { buildWeeklyReport } from "./reports/weekly-report";
 export type { OutageLine, ReportData, ReportOutage, ReportRepository, ReportSite, SiteSummary, WeeklyReport } from "./reports/weekly-report";
 export { REPORT_CLAIM_TTL_MS, sendWeeklyReports } from "./reports/report-delivery";
 export type { ReportDeliveryDeps, ReportDeliveryRepository, ReportRecipient } from "./reports/report-delivery";
+export { runSpeedChecks, SPEED_HISTORY_WEEKS, SPEED_RECHECK_HOURS, speedRating, speedSummary } from "./speed/speed";
+export type { MeasureSpeed, SpeedMeasurement, SpeedRating, SpeedRepository, SpeedResult, SpeedRunSummary, SpeedSummary, SpeedTarget } from "./speed/speed";
