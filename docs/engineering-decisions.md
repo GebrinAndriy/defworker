@@ -364,3 +364,10 @@ site, which is stored as a run without figures so the site waits a week; a quota
 key or a timeout says nothing about the site, so nothing is stored and the site is tried the next
 day. Without `PAGESPEED_API_KEY` the cron does nothing, because Google's anonymous quota is shared by
 all callers and is used up most of the time. Runs older than 180 days are deleted by the cleanup cron.
+
+## Dates in raw SQL are sent as ISO strings
+Drizzle encodes a `Date` only when it is compared with a typed column. Inside a `sql` template, or
+against an aggregate such as `max(measured_at)`, the `Date` reaches the driver as it is: PGlite in
+the tests accepts it, but postgres-js in production refuses it. Such comparisons therefore pass
+`date.toISOString()`, which Postgres reads as a timestamp, so the tests and production take the same
+path.

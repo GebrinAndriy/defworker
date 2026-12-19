@@ -1,5 +1,5 @@
 import type { SpeedRepository, SpeedResult } from "@defworker/core";
-import { and, asc, eq, gte, inArray, isNull, lt, max, or, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, max, or, sql } from "drizzle-orm";
 import type { Database } from "../database";
 import { sites, speedResults } from "../schema";
 
@@ -16,7 +16,8 @@ export function createSpeedRepository(db: Database): SpeedRepository & SpeedHist
         .select({ siteId: sites.id, url: sites.url })
         .from(sites)
         .leftJoin(last, eq(last.siteId, sites.id))
-        .where(or(isNull(last.at), lt(last.at, measuredBefore)))
+        // The aggregate has no column type to encode a Date with, and postgres-js refuses a raw Date.
+        .where(or(isNull(last.at), sql`${last.at} < ${measuredBefore.toISOString()}`))
         .orderBy(sql`${last.at} asc nulls first`, asc(sites.createdAt))
         .limit(limit);
     },
