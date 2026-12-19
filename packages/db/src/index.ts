@@ -9,6 +9,8 @@ export { createCertificateRepository } from "./repositories/certificate-reposito
 export { createClientRepository } from "./repositories/client-repository";
 export { createOwnerAccountRepository } from "./repositories/owner-account-repository";
 export { createRetentionRepository } from "./repositories/retention-repository";
+export { createSpeedRepository } from "./repositories/speed-repository";
+export type { SpeedHistoryReader } from "./repositories/speed-repository";
 export { createReportDeliveryRepository } from "./repositories/report-delivery-repository";
 export { createReportRepository } from "./repositories/report-repository";
 export { createRateLimitCounter } from "./repositories/rate-limit-repository";

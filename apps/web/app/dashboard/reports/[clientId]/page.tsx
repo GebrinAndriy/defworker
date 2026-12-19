@@ -91,6 +91,7 @@ export default async function ReportPage({ params, searchParams }: { params: Par
                 <th scope="col">Uptime</th>
                 <th scope="col">Outages</th>
                 <th scope="col">Response</th>
+                <th scope="col">Mobile speed</th>
                 <th scope="col">Certificate</th>
               </tr>
             </thead>
@@ -106,6 +107,7 @@ export default async function ReportPage({ params, searchParams }: { params: Par
                   <td data-label="Response" className="mono">
                     {site.response}
                   </td>
+                  <td data-label="Mobile speed">{site.speed}</td>
                   <td data-label="Certificate">{site.certificate}</td>
                 </tr>
               ))}
@@ -132,7 +134,7 @@ export default async function ReportPage({ params, searchParams }: { params: Par
         </section>
 
         <footer className="report-doc__foot">
-          Response is the mean of the week&apos;s successful checks. Times are in UTC. Watched by <Brand />
+          Response is the mean of the week&apos;s successful checks. Mobile speed is the latest Google PageSpeed score. Times are in UTC. Watched by <Brand />
         </footer>
       </article>
     </main>

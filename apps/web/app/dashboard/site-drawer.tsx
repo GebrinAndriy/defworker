@@ -94,6 +94,19 @@ export function SiteDrawer({ site, readOnly, onClose }: { site: BoardSite | null
           </div>
         </dl>
 
+        <p className="drawer__label">Mobile speed, weekly from Google PageSpeed</p>
+        <div className="speed">
+          <b className={shown.speed.rating ? `speed__score speed--${shown.speed.rating}` : "speed__score"}>{shown.speed.score}</b>
+          {shown.speed.bars.length > 1 ? (
+            <span className="speed__bars" aria-hidden="true">
+              {shown.speed.bars.map((score, i) => (
+                <i key={i} style={{ "--h": `${Math.max(score, 4)}%` } as React.CSSProperties} />
+              ))}
+            </span>
+          ) : null}
+          <p>{shown.speed.detail}</p>
+        </div>
+
         <p className="drawer__label">Timeline</p>
         {shown.events.length === 0 ? (
           <p className="drawer__empty">No outages in the last 30 days.</p>

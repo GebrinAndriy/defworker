@@ -1,7 +1,7 @@
 import type { RetentionRepository } from "@defworker/core";
 import { and, inArray, isNotNull, lt, lte } from "drizzle-orm";
 import type { Database } from "../database";
-import { checks, incidents, notifications, pendingSignUps, sessions, telegramLinkTokens } from "../schema";
+import { checks, incidents, notifications, pendingSignUps, sessions, speedResults, telegramLinkTokens } from "../schema";
 
 export function createRetentionRepository(db: Database): RetentionRepository {
   const count = (rows: unknown[]) => rows.length;
@@ -29,6 +29,10 @@ export function createRetentionRepository(db: Database): RetentionRepository {
     async deleteChecksBefore(before, limit) {
       const batch = db.select({ id: checks.id }).from(checks).where(lt(checks.checkedAt, before)).limit(limit);
       return count(await db.delete(checks).where(inArray(checks.id, batch)).returning({ id: checks.id }));
+    },
+
+    async deleteSpeedResultsBefore(before) {
+      return count(await db.delete(speedResults).where(lt(speedResults.measuredAt, before)).returning({ siteId: speedResults.siteId }));
     },
   };
 }

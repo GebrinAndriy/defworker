@@ -1,5 +1,6 @@
-import { describeCause, formatDuration, formatUtcMinute, type Client, type IncidentRecord, type Site } from "@defworker/core";
+import { describeCause, formatDuration, formatUtcMinute, type Client, type IncidentRecord, type Site, type SpeedResult } from "@defworker/core";
 import type { SiteOverview } from "@/lib/monitoring/site-overview";
+import { speedView, type SpeedView } from "@/lib/speed/speed-view";
 
 export interface BoardEvent {
   at: string;
@@ -13,6 +14,7 @@ export interface BoardSite {
   url: string;
   clientName: string;
   overview: SiteOverview;
+  speed: SpeedView;
   events: BoardEvent[];
 }
 
@@ -34,7 +36,7 @@ function acknowledgement(incident: IncidentRecord): string | null {
 }
 
 // The board is a client component, so dates and causes are turned into text on the server.
-export function boardSites(clients: Client[], sites: Site[], overviews: ReadonlyMap<string, SiteOverview>, incidents: IncidentRecord[]): BoardSite[] {
+export function boardSites(clients: Client[], sites: Site[], overviews: ReadonlyMap<string, SiteOverview>, incidents: IncidentRecord[], speeds: ReadonlyMap<string, SpeedResult[]>): BoardSite[] {
   const clientNames = new Map(clients.map((client) => [client.id, client.name]));
   return sites.flatMap((site) => {
     const overview = overviews.get(site.id);
@@ -50,7 +52,7 @@ export function boardSites(clients: Client[], sites: Site[], overviews: Readonly
         const duration = formatDuration(incident.resolvedAt.getTime() - incident.startedAt.getTime());
         return [{ at: formatUtcMinute(incident.resolvedAt), text: `Back up after ${duration}`, tone: "up" }, ...acked, down];
       });
-    return [{ id: site.id, name: site.name, url: site.url, clientName: clientNames.get(site.clientId) ?? "", overview, events }];
+    return [{ id: site.id, name: site.name, url: site.url, clientName: clientNames.get(site.clientId) ?? "", overview, speed: speedView(speeds.get(site.id) ?? []), events }];
   });
 }
 

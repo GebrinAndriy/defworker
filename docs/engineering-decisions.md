@@ -285,8 +285,8 @@ not carry the formatting code.
 ## The landing page promises only what works
 The landing page follows the design prototype section by section, but every claim matches the
 product as it is: the check interval and the free plan limit come from the same constants the app
-uses, and features that are designed but not built yet (status pages, PDF reports, PageSpeed, push
-alerts) carry a "Soon" label instead of being described as available.
+uses, and features that are designed but not built yet (web push and an Android app) are marked
+"soon" instead of being described as available.
 
 ## Acknowledging an incident
 Anyone in the agency can mark an open incident as taken, and the dashboard then shows who did it and
@@ -352,3 +352,15 @@ claim older than an hour without a stamp, from a run that died mid-send, is take
 can therefore be retried, and a report is sent at most once unless a run dies between Resend
 accepting the email and the stamp. The email is plain text from the app's address with Reply-To set
 to the agency owner, so a client's answer reaches the agency. Clients of the demo agency get nothing.
+
+## Speed is measured weekly through Google PageSpeed, from a daily cron
+Each site gets one mobile PageSpeed run a week; the Lighthouse score and the largest contentful paint
+are stored in `speed_results`, one row per run, so the drawer can show the change over 12 weeks and a
+report can use the score measured before its week ended. Vercel Cron calls `/api/cron/speed` daily
+at 05:00 UTC and runs the 10 sites waiting longest in parallel: a run takes 10 to 30 seconds and the
+function has 60, so one round fits and the other sites get their turn on later days, which covers
+70 sites a week. Errors are split by what they say: a 400 or 500 means Lighthouse could not load the
+site, which is stored as a run without figures so the site waits a week; a quota error, a refused
+key or a timeout says nothing about the site, so nothing is stored and the site is tried the next
+day. Without `PAGESPEED_API_KEY` the cron does nothing, because Google's anonymous quota is shared by
+all callers and is used up most of the time. Runs older than 180 days are deleted by the cleanup cron.

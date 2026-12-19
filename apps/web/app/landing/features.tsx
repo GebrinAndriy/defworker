@@ -1,8 +1,5 @@
 const SPEED = [52, 55, 54, 58, 57, 61, 60, 63, 62, 66, 68, 91];
 
-function Soon() {
-  return <span className="soon">Soon</span>;
-}
 
 export function Features() {
   return (
@@ -74,9 +71,7 @@ export function Features() {
           </article>
 
           <article className="card">
-            <h3>
-              PageSpeed scores for every website <Soon />
-            </h3>
+            <h3>PageSpeed scores for every website</h3>
             <p>Google PageSpeed runs on every site each week, so a heavy new hero image shows up before the client notices.</p>
             <div className="card__art" data-motion>
               <div className="mock-stat mock-stat--small" aria-hidden="true">

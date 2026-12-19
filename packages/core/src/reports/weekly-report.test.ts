@@ -10,6 +10,7 @@ const site = (id: string, overrides: Partial<ReportSite> = {}): ReportSite => ({
   monitoredSince: at("01T00:00:00"),
   certExpiresAt: null,
   avgResponseMs: 120,
+  speedScore: null,
   ...overrides,
 });
 const data = (overrides: Partial<ReportData>): ReportData => ({ agencyName: "Northlane", clientName: "Harbour & Co", ownerEmail: null, statusPath: null, sites: [], outages: [], ...overrides });

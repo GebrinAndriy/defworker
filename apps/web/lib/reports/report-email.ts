@@ -2,7 +2,7 @@ import type { EmailMessage } from "@defworker/core";
 import type { ReportView } from "./report-view";
 
 export function reportEmail(view: ReportView, to: string, replyTo: string | null, statusUrl: string | null): EmailMessage {
-  const sites = view.sites.map((site) => [`${site.name} (${site.host})`, `  Uptime ${site.uptime}, outages: ${site.outages}, response ${site.response}`, `  Certificate: ${site.certificate}`].join("\n"));
+  const sites = view.sites.map((site) => [`${site.name} (${site.host})`, `  Uptime ${site.uptime}, outages: ${site.outages}, response ${site.response}, mobile speed ${site.speed}`, `  Certificate: ${site.certificate}`].join("\n"));
   const outages = view.outages.length === 0 ? ["Every site answered all week."] : view.outages.map((outage) => `${outage.when}, ${outage.site}: ${outage.text}`);
 
   return {
