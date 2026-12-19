@@ -371,3 +371,11 @@ against an aggregate such as `max(measured_at)`, the `Date` reaches the driver a
 the tests accepts it, but postgres-js in production refuses it. Such comparisons therefore pass
 `date.toISOString()`, which Postgres reads as a timestamp, so the tests and production take the same
 path.
+
+## A site is added in a dialog, with its client in the same step
+"Add site" opens a native `<dialog>`, which brings focus trapping, Escape and the backdrop without a
+library. The client picker ends with "New client…", so a first site needs one form instead of a
+client form followed by a site form. The new client is inserted in the same transaction as the
+site: when the site is refused (address taken, plan limit), the transaction rolls back and no empty
+client is left behind. The form is submitted from `onSubmit` rather than as a form `action`, because
+React resets an action form after every submit, which would clear the fields after an error.

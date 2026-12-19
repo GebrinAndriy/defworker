@@ -37,14 +37,18 @@ export interface ClientRepository {
 export interface SiteRepository {
   // Checks the client, the limit and the URL and inserts in one transaction, so two parallel adds cannot pass the limit.
   createWithinLimit(site: NewSite, limit: number): Promise<CreateSiteResult>;
+  // The same, creating the client in that transaction, so a refused site leaves no empty client behind.
+  createWithNewClient(site: Omit<NewSite, "clientId">, clientName: string, limit: number): Promise<CreateSiteResult>;
   listByAgency(agencyId: string): Promise<Site[]>;
   // Scoped by agency, so an id from another agency deletes nothing.
   deleteInAgency(agencyId: string, siteId: string): Promise<boolean>;
 }
 
+export type SiteClient = { id: string } | { newName: string };
+
 export interface AddSiteInput {
   agencyId: string;
-  clientId: string;
+  client: SiteClient;
   url: string;
   name?: string;
 }
@@ -52,7 +56,7 @@ export interface AddSiteInput {
 export type AddSiteResult = CreateSiteResult | { ok: false; reason: "invalid_url" | "invalid_name" | "not_public" | "port_not_allowed" | "unresolvable" };
 
 interface AddSiteDeps {
-  sites: Pick<SiteRepository, "createWithinLimit">;
+  sites: Pick<SiteRepository, "createWithinLimit" | "createWithNewClient">;
   resolve: ResolveHost;
 }
 
@@ -67,8 +71,7 @@ export async function addSite({ sites, resolve }: AddSiteDeps, input: AddSiteInp
   const name = input.name?.trim() || url.hostname;
   if (name.length > MAX_NAME_LENGTH) return { ok: false, reason: "invalid_name" };
 
-  return sites.createWithinLimit(
-    { agencyId: input.agencyId, clientId: input.clientId, name, url: url.url, checkIntervalSeconds: DEFAULT_CHECK_INTERVAL_SECONDS },
-    limit,
-  );
+  const site = { agencyId: input.agencyId, name, url: url.url, checkIntervalSeconds: DEFAULT_CHECK_INTERVAL_SECONDS };
+  if ("newName" in input.client) return sites.createWithNewClient(site, input.client.newName, limit);
+  return sites.createWithinLimit({ ...site, clientId: input.client.id }, limit);
 }

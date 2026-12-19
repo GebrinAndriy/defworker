@@ -115,7 +115,7 @@ export function SiteBoard({ sites, incidents, readOnly }: SiteBoardProps) {
             </span>
           </div>
         ))}
-        {shown.length === 0 ? <p className="table__empty">{sites.length === 0 ? "No sites yet. Add a client, then a site, below." : "No sites match."}</p> : null}
+        {shown.length === 0 ? <p className="table__empty">{sites.length === 0 ? "No sites yet. Use Add site above to start watching one." : "No sites match."}</p> : null}
       </div>
 
       <SiteDrawer site={opened} readOnly={readOnly} onClose={() => setOpenId(null)} />

@@ -1,16 +1,16 @@
 "use server";
 
 import { addSite, type AddSiteResult } from "@defworker/core";
-import { createClientRepository, createSiteRepository } from "@defworker/db";
+import { createSiteRepository } from "@defworker/db";
 import { refresh } from "next/cache";
 import { requireAccount } from "@/lib/auth/current-account";
 import { DEMO_READ_ONLY } from "@/lib/auth/demo";
 import { getDb } from "@/lib/db";
 import { resolveHost } from "@/lib/net/resolve-host";
-import { clientFormSchema, siteFormSchema, siteIdSchema } from "@/lib/sites/schemas";
+import { siteFormSchema, siteIdSchema } from "@/lib/sites/schemas";
 
-export type ClientFormState = { status: "idle" | "saved" } | { status: "error"; message: string; name: string };
-export type SiteFormState = { status: "idle" | "saved" } | { status: "error"; message: string; values: { clientId: string; url: string; name: string } };
+// `saved` counts up, so the dialog can tell one successful add from the next.
+export type SiteFormState = { status: "idle" } | { status: "saved"; count: number } | { status: "error"; message: string };
 
 const SITE_ERRORS: Record<Exclude<AddSiteResult, { ok: true }>["reason"], string> = {
   invalid_url: "Enter a web address like northlane.studio or https://shop.example.com",
@@ -28,30 +28,18 @@ function field(formData: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
-export async function addClientAction(_previous: ClientFormState, formData: FormData): Promise<ClientFormState> {
+export async function addSiteAction(previous: SiteFormState, formData: FormData): Promise<SiteFormState> {
   // Every action checks the session itself: it can be called directly, not only from the page.
   const account = await requireAccount();
-  const name = field(formData, "name");
-  if (account.agency.isDemo) return { status: "error", message: DEMO_READ_ONLY, name };
-  const parsed = clientFormSchema.safeParse({ name });
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the name", name };
-
-  await createClientRepository(getDb()).create({ agencyId: account.agency.id, name: parsed.data.name });
-  refresh();
-  return { status: "saved" };
-}
-
-export async function addSiteAction(_previous: SiteFormState, formData: FormData): Promise<SiteFormState> {
-  const account = await requireAccount();
-  const values = { clientId: field(formData, "clientId"), url: field(formData, "url"), name: field(formData, "name") };
-  if (account.agency.isDemo) return { status: "error", message: DEMO_READ_ONLY, values };
+  const values = { clientId: field(formData, "clientId"), newClientName: field(formData, "newClientName"), url: field(formData, "url"), name: field(formData, "name") };
+  if (account.agency.isDemo) return { status: "error", message: DEMO_READ_ONLY };
   const parsed = siteFormSchema.safeParse(values);
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the form", values };
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the form" };
 
   const result = await addSite({ sites: createSiteRepository(getDb()), resolve: resolveHost }, { agencyId: account.agency.id, ...parsed.data });
-  if (!result.ok) return { status: "error", message: SITE_ERRORS[result.reason], values };
+  if (!result.ok) return { status: "error", message: SITE_ERRORS[result.reason] };
   refresh();
-  return { status: "saved" };
+  return { status: "saved", count: previous.status === "saved" ? previous.count + 1 : 1 };
 }
 
 export async function removeSiteAction(formData: FormData): Promise<void> {
