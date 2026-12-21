@@ -67,7 +67,17 @@ a:hover { color: var(--teal-2); }
 .field input:focus, .field select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgb(6 82 92 / 0.14); }
 .field input[aria-invalid="true"] { border-color: var(--down); }
 .field__hint { min-height: 1.4em; font-size: 13px; color: var(--ink-3); }
-.field__hint[role="alert"], .field input[aria-invalid="true"] ~ .field__hint { color: var(--down-ink); }
+.field__hint[role="alert"], .field:has(input[aria-invalid="true"]) .field__hint { color: var(--down-ink); }
+.password { position: relative; display: grid; }
+.password input { padding-right: 46px; }
+.password__toggle {
+  position: absolute; top: 50%; right: 5px; display: grid; place-items: center; width: 34px; height: 34px;
+  border: 0; border-radius: 8px; background: none; color: var(--ink-3); cursor: pointer; transform: translateY(-50%);
+  transition: color 0.15s, background-color 0.15s;
+}
+.password__toggle:hover { color: var(--ink); background: var(--sunk); }
+.password__toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 0; }
+.password__toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 .alert { padding: 12px 14px; border-radius: var(--r); background: var(--down-soft); color: var(--down-ink); font-size: 14px; }
 .try-demo__alert { max-width: 28em; margin-top: 10px; }
