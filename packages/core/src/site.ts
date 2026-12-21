@@ -12,6 +12,8 @@ export interface Client {
   // Set while the client's public status page is on.
   statusSlug: string | null;
   reportEmail: string | null;
+  // An address the agency entered that its owner has not confirmed yet.
+  pendingReportEmail: string | null;
 }
 
 export interface Site {
@@ -28,10 +30,9 @@ export type NewSite = Omit<Site, "id">;
 export type CreateSiteResult = { ok: true; site: Site } | { ok: false; reason: "limit_reached" | "client_not_found" | "url_taken" };
 
 export interface ClientRepository {
-  create(client: Omit<Client, "id" | "statusSlug" | "reportEmail">): Promise<Client>;
+  create(client: Pick<Client, "agencyId" | "name">): Promise<Client>;
   listByAgency(agencyId: string): Promise<Client[]>;
   setStatusSlug(agencyId: string, clientId: string, slug: string | null): Promise<"ok" | "not_found" | "taken">;
-  setReportEmail(agencyId: string, clientId: string, email: string | null): Promise<boolean>;
 }
 
 export interface SiteRepository {

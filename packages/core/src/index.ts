@@ -52,6 +52,8 @@ export type { ReportWeek } from "./reports/report-week";
 export { buildWeeklyReport } from "./reports/weekly-report";
 export type { OutageLine, ReportData, ReportOutage, ReportRepository, ReportSite, SiteSummary, WeeklyReport } from "./reports/weekly-report";
 export { REPORT_CLAIM_TTL_MS, sendWeeklyReports } from "./reports/report-delivery";
+export { REPORT_EMAIL_CONFIRM_TTL_MS, confirmReportEmail, requestReportEmail } from "./reports/report-recipient";
+export type { ConfirmedReportEmail, PendingReportEmail, ReportEmailRepository, ReportEmailRequest } from "./reports/report-recipient";
 export type { ReportDeliveryDeps, ReportDeliveryRepository, ReportRecipient } from "./reports/report-delivery";
 export { runSpeedChecks, SPEED_HISTORY_WEEKS, SPEED_RECHECK_HOURS, speedRating, speedSummary } from "./speed/speed";
 export type { MeasureSpeed, SpeedMeasurement, SpeedRating, SpeedRepository, SpeedResult, SpeedRunSummary, SpeedSummary, SpeedTarget } from "./speed/speed";
