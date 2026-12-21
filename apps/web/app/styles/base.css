@@ -58,6 +58,8 @@ a:hover { color: var(--teal-2); }
 
 .field { display: grid; gap: 6px; }
 .field label { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.field__row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.field__row a { font-size: 13px; }
 .field input, .field select {
   height: 42px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r);
   background: var(--panel); color: var(--ink); font: inherit;
@@ -69,7 +71,7 @@ a:hover { color: var(--teal-2); }
 .field__hint { min-height: 1.4em; font-size: 13px; color: var(--ink-3); }
 .field__hint[role="alert"], .field:has(input[aria-invalid="true"]) .field__hint { color: var(--down-ink); }
 .password { position: relative; display: grid; }
-.password input { padding-right: 46px; }
+.password input { width: 100%; min-width: 0; padding-right: 46px; }
 .password__toggle {
   position: absolute; top: 50%; right: 5px; display: grid; place-items: center; width: 34px; height: 34px;
   border: 0; border-radius: 8px; background: none; color: var(--ink-3); cursor: pointer; transform: translateY(-50%);

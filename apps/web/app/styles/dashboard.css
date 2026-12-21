@@ -124,3 +124,8 @@
 .modal__actions { display: flex; justify-content: flex-end; gap: 8px; }
 .modal .stack-form .btn { justify-self: auto; }
 @keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+
+.password-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: start; gap: 4px 16px; max-width: 640px; }
+.password-form__foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.password-form__foot .field__hint { min-height: 0; }
+.password-form .field__hint.is-error { color: var(--down-ink); }

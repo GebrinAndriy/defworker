@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Database } from "../database";
-import { agencies, checks, clients, incidents, notifications, pendingSignUps, sessions, sites, speedResults, telegramLinkTokens, users } from "../schema";
+import { agencies, checks, clients, incidents, notifications, passwordResets, pendingSignUps, sessions, sites, speedResults, telegramLinkTokens, users } from "../schema";
 import { createTestDb } from "../testing/create-test-db";
 import { createRetentionRepository } from "./retention-repository";
 
@@ -27,6 +27,10 @@ describe("retention repository", () => {
       { tokenHash: "old", email: "a@example.com", passwordHash: "h", agencyName: "A", expiresAt: daysAgo(1) },
       { tokenHash: "live", email: "b@example.com", passwordHash: "h", agencyName: "B", expiresAt: daysAgo(-1) },
     ]);
+    await db.insert(passwordResets).values([
+      { tokenHash: "old", userId: user!.id, expiresAt: daysAgo(1) },
+      { tokenHash: "live", userId: user!.id, expiresAt: daysAgo(-1) },
+    ]);
     await db.insert(telegramLinkTokens).values([
       { tokenHash: "old", agencyId: agency!.id, expiresAt: daysAgo(1) },
       { tokenHash: "live", agencyId: agency!.id, expiresAt: daysAgo(-1) },
@@ -37,14 +41,16 @@ describe("retention repository", () => {
     await close();
   });
 
-  it("deletes only expired sessions, sign-up links and Telegram links", async () => {
+  it("deletes only expired sessions, sign-up, password reset and Telegram links", async () => {
     const repo = createRetentionRepository(db);
 
     expect(await repo.deleteExpiredSessions(now)).toBe(1);
     expect(await repo.deleteExpiredSignUps(now)).toBe(1);
+    expect(await repo.deleteExpiredPasswordResets(now)).toBe(1);
     expect(await repo.deleteExpiredTelegramLinks(now)).toBe(1);
     expect((await db.select().from(sessions)).map((row) => row.tokenHash)).toEqual(["live"]);
     expect((await db.select().from(pendingSignUps)).map((row) => row.tokenHash)).toEqual(["live"]);
+    expect((await db.select().from(passwordResets)).map((row) => row.tokenHash)).toEqual(["live"]);
     expect((await db.select().from(telegramLinkTokens)).map((row) => row.tokenHash)).toEqual(["live"]);
   });
 

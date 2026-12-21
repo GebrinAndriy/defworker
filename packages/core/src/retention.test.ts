@@ -7,6 +7,7 @@ function repo(checkBatches: number[]): RetentionRepository {
   return {
     deleteExpiredSessions: vi.fn(async () => 2),
     deleteExpiredSignUps: vi.fn(async () => 1),
+    deleteExpiredPasswordResets: vi.fn(async () => 6),
     deleteExpiredTelegramLinks: vi.fn(async () => 0),
     deleteNotificationsCreatedBefore: vi.fn(async () => 4),
     deleteIncidentsResolvedBefore: vi.fn(async () => 3),
@@ -19,8 +20,9 @@ describe("runRetention", () => {
   it("deletes each kind of stale row with its own cut-off", async () => {
     const store = repo([120]);
 
-    expect(await runRetention(store, now)).toEqual({ sessions: 2, signUps: 1, telegramLinks: 0, notifications: 4, incidents: 3, checks: 120, speedResults: 5 });
+    expect(await runRetention(store, now)).toEqual({ sessions: 2, signUps: 1, passwordResets: 6, telegramLinks: 0, notifications: 4, incidents: 3, checks: 120, speedResults: 5 });
     expect(store.deleteExpiredSessions).toHaveBeenCalledWith(now);
+    expect(store.deleteExpiredPasswordResets).toHaveBeenCalledWith(now);
     expect(store.deleteChecksBefore).toHaveBeenCalledWith(new Date("2026-11-18T03:00:00Z"), CHECK_DELETE_BATCH);
     expect(store.deleteNotificationsCreatedBefore).toHaveBeenCalledWith(new Date("2026-11-18T03:00:00Z"));
     expect(store.deleteIncidentsResolvedBefore).toHaveBeenCalledWith(new Date("2025-11-13T03:00:00Z"));

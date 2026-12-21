@@ -14,6 +14,7 @@ export type { SpeedHistoryReader } from "./repositories/speed-repository";
 export { createReportDeliveryRepository } from "./repositories/report-delivery-repository";
 export { createReportRepository } from "./repositories/report-repository";
 export { createRateLimitCounter } from "./repositories/rate-limit-repository";
+export { createPasswordResetRepository } from "./repositories/password-reset-repository";
 export { createPendingSignUpRepository } from "./repositories/pending-sign-up-repository";
 export { createSessionRepository } from "./repositories/session-repository";
 export { createSiteRepository } from "./repositories/site-repository";

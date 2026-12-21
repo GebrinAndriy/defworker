@@ -14,6 +14,9 @@ export class EmailTakenError extends Error {
 export interface UserRepository {
   create(user: { email: string; passwordHash: string }): Promise<{ id: string }>;
   findByEmail(email: string): Promise<UserCredentials | null>;
+  findById(id: string): Promise<UserCredentials | null>;
+  // One transaction: the new hash is stored and every session of the user ends, on every device.
+  replacePassword(userId: string, passwordHash: string): Promise<void>;
 }
 
 export interface PasswordHasher {

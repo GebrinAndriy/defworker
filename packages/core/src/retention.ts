@@ -8,6 +8,7 @@ export const MAX_CHECK_BATCHES = 20;
 export interface RetentionRepository {
   deleteExpiredSessions(now: Date): Promise<number>;
   deleteExpiredSignUps(now: Date): Promise<number>;
+  deleteExpiredPasswordResets(now: Date): Promise<number>;
   deleteExpiredTelegramLinks(now: Date): Promise<number>;
   deleteNotificationsCreatedBefore(before: Date): Promise<number>;
   deleteIncidentsResolvedBefore(before: Date): Promise<number>;
@@ -18,6 +19,7 @@ export interface RetentionRepository {
 export type RetentionSummary = {
   sessions: number;
   signUps: number;
+  passwordResets: number;
   telegramLinks: number;
   notifications: number;
   incidents: number;
@@ -38,6 +40,7 @@ export async function runRetention(repo: RetentionRepository, now: Date): Promis
   return {
     sessions: await repo.deleteExpiredSessions(now),
     signUps: await repo.deleteExpiredSignUps(now),
+    passwordResets: await repo.deleteExpiredPasswordResets(now),
     telegramLinks: await repo.deleteExpiredTelegramLinks(now),
     notifications: await repo.deleteNotificationsCreatedBefore(daysBefore(now, RETENTION_DAYS.notifications)),
     incidents: await repo.deleteIncidentsResolvedBefore(daysBefore(now, RETENTION_DAYS.resolvedIncidents)),

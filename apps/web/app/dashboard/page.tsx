@@ -11,6 +11,7 @@ import { signOutAction } from "./actions";
 import { AddSiteDialog } from "./add-site-dialog";
 import { boardSites, openIncidents } from "./board";
 import { IncidentList } from "./incident-list";
+import { PasswordForm } from "./password-form";
 import { ReportLinks } from "./report-links";
 import { Sidebar } from "./sidebar";
 import { SiteBoard } from "./site-board";
@@ -111,6 +112,18 @@ export default async function DashboardPage() {
             <TelegramChats chats={telegramChats} readOnly={readOnly} />
           </div>
         </section>
+
+        {readOnly ? null : (
+          <section className="panel" id="account" aria-labelledby="account-title">
+            <header className="panel__head">
+              <h2 id="account-title">Password</h2>
+              <p>{account.email}</p>
+            </header>
+            <div className="panel__body">
+              <PasswordForm />
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );

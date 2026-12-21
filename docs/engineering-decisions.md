@@ -79,6 +79,18 @@ is pressed. Mail scanners and link previews open links on their own; if opening 
 the account, a scanner could use up the one-time link before the person sees it. The page also
 sends no referrer, so the token does not leak to other sites.
 
+## Password reset by an emailed link
+"Forgot password?" emails a one-hour link to the account's address. Like sessions, only the token's
+hash is stored, in `password_resets`. An unknown address gets no email at all, and the page shows the
+same answer either way, so the form neither reveals who has an account nor mails strangers; a failed
+send is only logged for the same reason. Each request is limited per IP and per address. The link
+opens a page with a password field, so a mail scanner that opens it uses nothing up.
+
+Using a link deletes every reset link of that user, and the new password is saved in one transaction
+with deleting all of the user's sessions: whoever had the old password is signed out everywhere.
+Changing the password from the dashboard needs the current one, is limited per user like sign-in,
+ends every session the same way and then starts a fresh one for the device that made the change.
+
 ## Each app keeps its own env file
 The web app reads `apps/web/.env.local`, as Next.js expects, and the database scripts read the root
 `.env.local`. Variables are checked with Zod the first time they are needed, not at import, so
