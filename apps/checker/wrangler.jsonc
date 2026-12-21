@@ -9,5 +9,5 @@
   "preview_urls": false,
   "observability": { "enabled": true },
   // DATABASE_URL, RESEND_API_KEY and TELEGRAM_BOT_TOKEN are secrets: `wrangler secret put <NAME>`.
-  "vars": { "EMAIL_FROM": "DefWorker <onboarding@resend.dev>" }
+  "vars": { "EMAIL_FROM": "DefWorker <alerts@defworker.site>" }
 }
