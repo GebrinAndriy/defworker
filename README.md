@@ -6,7 +6,7 @@ and email, a public status page per client and a weekly report the client gets o
 A failed check is repeated a minute later, and only a second failure opens an incident and wakes
 anyone up, so a hiccup at 3 in the morning stays a line in the log.
 
-**Live:** [defworker.vercel.app](https://defworker.vercel.app) · press "Try the demo" for a read-only
+**Live:** [defworker.site](https://www.defworker.site) · press "Try the demo" for a read-only
 agency with real checks, or sign up and add three sites of your own.
 
 ![The landing page](docs/screenshots/landing.png)
