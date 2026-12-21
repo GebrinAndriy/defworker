@@ -9,6 +9,9 @@ export const RATE_LIMITS = {
   signUpPerIp: { limit: 5, windowMs: HOUR_MS },
   signUpPerEmail: { limit: 3, windowMs: HOUR_MS },
   demoPerIp: { limit: 10, windowMs: HOUR_MS },
+  passwordResetPerIp: { limit: 5, windowMs: HOUR_MS },
+  passwordResetPerEmail: { limit: 3, windowMs: HOUR_MS },
+  passwordChangePerUser: { limit: 8, windowMs: 15 * MINUTE_MS },
 } satisfies Record<string, RateLimitRule>;
 
 export type RateLimitWindow = { key: string; windowStart: Date; expiresAt: Date };

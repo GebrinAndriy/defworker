@@ -6,6 +6,8 @@ export { MAX_AGENCY_SLUG_LENGTH, toAgencySlug, withSlugSuffix } from "./agency-s
 export { SESSION_TTL_MS, sessionExpiry, startSession, validateSession } from "./auth/session";
 export type { Session, SessionRepository } from "./auth/session";
 export { signIn } from "./auth/sign-in";
+export { PASSWORD_RESET_TTL_MS, changePassword, requestPasswordReset, resetPassword } from "./auth/password";
+export type { ChangePasswordResult, PasswordResetEmail, PasswordResetRepository } from "./auth/password";
 export { SIGN_UP_TTL_MS, confirmSignUp, requestSignUp } from "./auth/sign-up";
 export type { ConfirmSignUpResult, OwnerAccountRepository, PendingSignUp, PendingSignUpRepository, SignUpEmail } from "./auth/sign-up";
 export { EmailTakenError, normalizeEmail } from "./auth/user";

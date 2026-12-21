@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { PasswordInput } from "../components/password-input";
 import { signInAction, type SignInState } from "./actions";
@@ -17,7 +18,10 @@ export function SignInForm() {
         <input id="email" name="email" type="email" spellCheck={false} autoComplete="email" required maxLength={254} defaultValue={failed ? state.email : undefined} />
       </div>
       <div className="field">
-        <label htmlFor="password">Password</label>
+        <span className="field__row">
+          <label htmlFor="password">Password</label>
+          <Link href="/forgot-password">Forgot password?</Link>
+        </span>
         <PasswordInput id="password" name="password" autoComplete="current-password" required maxLength={200} />
       </div>
 
