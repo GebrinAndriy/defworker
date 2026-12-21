@@ -12,3 +12,8 @@ export interface AccountRepository {
   findByUserId(userId: string): Promise<Account | null>;
   findDemoUserId(): Promise<string | null>;
 }
+
+// A demo visitor still needs the sign-in form to reach their own agency.
+export function isSignedInToOwnAgency(account: Account | null): boolean {
+  return account !== null && !account.agency.isDemo;
+}

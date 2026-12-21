@@ -1,3 +1,4 @@
+import { isSignedInToOwnAgency } from "@defworker/core";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -9,7 +10,7 @@ import { SignInForm } from "./sign-in-form";
 export const metadata: Metadata = { title: "Sign in: DefWorker" };
 
 export default async function SignInPage() {
-  if (await getCurrentAccount()) redirect("/dashboard");
+  if (isSignedInToOwnAgency(await getCurrentAccount())) redirect("/dashboard");
 
   return (
     <PublicShell>
