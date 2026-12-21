@@ -9,7 +9,16 @@ export function ReportEmailForm({ clientId, clientName, email }: { clientId: str
   const [state, formAction, pending] = useActionState(setReportEmailAction, initialState);
   const fieldId = `report-email-${clientId}`;
   const hintId = `${fieldId}-hint`;
-  const hint = state.status === "invalid" ? state.message : state.status === "saved" ? (state.email ? "Saved. The next report goes out at 07:00 UTC." : "Weekly email turned off.") : "Leave empty to turn the weekly email off.";
+  const hint =
+    state.status === "invalid"
+      ? state.message
+      : state.status === "pending"
+        ? "We emailed them a link. Reports start once they confirm."
+        : state.status === "saved"
+          ? state.email
+            ? "Already confirmed. The next report goes out on Monday."
+            : "Weekly email turned off."
+          : "They confirm by email first. Leave empty to turn it off.";
 
   return (
     <form className="report-email" action={formAction}>

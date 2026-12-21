@@ -1,5 +1,6 @@
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
 
 export type RateLimitRule = { limit: number; windowMs: number };
 
@@ -12,6 +13,8 @@ export const RATE_LIMITS = {
   passwordResetPerIp: { limit: 5, windowMs: HOUR_MS },
   passwordResetPerEmail: { limit: 3, windowMs: HOUR_MS },
   passwordChangePerUser: { limit: 8, windowMs: 15 * MINUTE_MS },
+  reportEmailPerAgency: { limit: 10, windowMs: DAY_MS },
+  reportEmailPerAddress: { limit: 3, windowMs: DAY_MS },
 } satisfies Record<string, RateLimitRule>;
 
 export type RateLimitWindow = { key: string; windowStart: Date; expiresAt: Date };

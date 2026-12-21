@@ -1,7 +1,7 @@
 import type { ClientRepository } from "@defworker/core";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, gt, sql } from "drizzle-orm";
 import type { Database } from "../database";
-import { clients } from "../schema";
+import { clients, reportEmailConfirmations } from "../schema";
 
 const columns = { id: clients.id, agencyId: clients.agencyId, name: clients.name, statusSlug: clients.statusSlug, reportEmail: clients.reportEmail };
 
@@ -10,20 +10,16 @@ export function createClientRepository(db: Database): ClientRepository {
     async create(client) {
       const [created] = await db.insert(clients).values(client).returning(columns);
       if (!created) throw new Error("Insert returned no client");
-      return created;
+      return { ...created, pendingReportEmail: null };
     },
 
     async listByAgency(agencyId) {
-      return db.select(columns).from(clients).where(eq(clients.agencyId, agencyId)).orderBy(asc(clients.name));
-    },
-
-    async setReportEmail(agencyId, clientId, email) {
-      const updated = await db
-        .update(clients)
-        .set({ reportEmail: email })
-        .where(and(eq(clients.agencyId, agencyId), eq(clients.id, clientId)))
-        .returning({ id: clients.id });
-      return updated.length > 0;
+      return db
+        .select({ ...columns, pendingReportEmail: reportEmailConfirmations.email })
+        .from(clients)
+        .leftJoin(reportEmailConfirmations, and(eq(reportEmailConfirmations.clientId, clients.id), gt(reportEmailConfirmations.expiresAt, sql`now()`)))
+        .where(eq(clients.agencyId, agencyId))
+        .orderBy(asc(clients.name));
     },
 
     async setStatusSlug(agencyId, clientId, slug) {

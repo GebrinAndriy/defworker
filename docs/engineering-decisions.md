@@ -91,6 +91,16 @@ with deleting all of the user's sessions: whoever had the old password is signed
 Changing the password from the dashboard needs the current one, is limited per user like sign-in,
 ends every session the same way and then starts a fresh one for the device that made the change.
 
+## A report address is confirmed by its owner
+The weekly report goes to the agency's client, an address the agency types in. Without a check, any
+account could make DefWorker email a stranger every week, and the complaints would land on our sending
+domain. So saving an address only emails it a link; the address is stored as the client's report email
+when its owner presses the button on the page behind the link. Until then it waits in
+`report_email_confirmations`, one per client, a newer address replacing the older one, and the
+link expires in seven days. The delivery code did not change: it still reads `clients.report_email`,
+which now only ever holds confirmed addresses. Saves are limited per agency and per address, since
+each one can send a confirmation email. Turning the email off needs no confirmation.
+
 ## Each app keeps its own env file
 The web app reads `apps/web/.env.local`, as Next.js expects, and the database scripts read the root
 `.env.local`. Variables are checked with Zod the first time they are needed, not at import, so

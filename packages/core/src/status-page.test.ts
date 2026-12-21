@@ -44,7 +44,7 @@ describe("sitesDown", () => {
 });
 
 describe("publishStatusPage", () => {
-  const client = { id: "c1", agencyId: "a1", name: "Harbour & Co", statusSlug: null, reportEmail: null };
+  const client = { id: "c1", agencyId: "a1", name: "Harbour & Co", statusSlug: null, reportEmail: null, pendingReportEmail: null };
 
   it("keeps a page that is already on", async () => {
     const setStatusSlug = vi.fn();
