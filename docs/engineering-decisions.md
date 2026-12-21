@@ -269,6 +269,10 @@ page. The demo sites are real public addresses, so the checker keeps the data li
 answers 200 or 503 at random, so incidents open and close on their own. The demo agency gets no
 alerts, as nobody is behind its addresses.
 
+A demo session does not count as being signed in. The sign-in page sends only a real account on to
+the dashboard, so someone who looked around the demo can still reach the form, and signing in
+deletes the demo session's row before the new one starts instead of leaving it until it expires.
+
 `npm run db:seed-demo` creates it once with a month of past incidents and does nothing on a second
 run, so it is safe to run against any database.
 

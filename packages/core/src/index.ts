@@ -1,4 +1,5 @@
 export type { Account, AccountRepository, MemberRole } from "./account";
+export { isSignedInToOwnAgency } from "./account";
 export { AgencySlugTakenError } from "./agency";
 export type { Agency, AgencyRepository, NewAgency } from "./agency";
 export { MAX_AGENCY_SLUG_LENGTH, toAgencySlug, withSlugSuffix } from "./agency-slug";

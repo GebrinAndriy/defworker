@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { scryptHasher } from "@/lib/auth/scrypt-hasher";
 import { generateSecretToken, hashSecretToken } from "@/lib/auth/secret-token";
 import { clientIp, rateLimitMessage } from "@/lib/auth/rate-limit";
-import { setSessionCookie } from "@/lib/auth/session-cookie";
+import { readSessionCookie, setSessionCookie } from "@/lib/auth/session-cookie";
 import { signInSchema } from "@/lib/auth/sign-in-schema";
 import { getDb } from "@/lib/db";
 
@@ -30,8 +30,13 @@ export async function signInAction(_previous: SignInState, formData: FormData): 
   // One message for an unknown email and a wrong password, so the form does not reveal who has an account.
   if (!user) return { status: "failed", email, message: WRONG_DETAILS };
 
+  const sessions = createSessionRepository(db);
+  // Signing in from the demo replaces its session, so the old row should not outlive the cookie.
+  const previous = await readSessionCookie();
+  if (previous) await sessions.delete(hashSecretToken(previous));
+
   const { token, expiresAt } = await startSession(
-    { sessions: createSessionRepository(db), generateToken: generateSecretToken, hashToken: hashSecretToken },
+    { sessions, generateToken: generateSecretToken, hashToken: hashSecretToken },
     user.userId,
     new Date(),
   );
