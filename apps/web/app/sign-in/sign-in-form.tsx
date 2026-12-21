@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { PasswordInput } from "../components/password-input";
 import { signInAction, type SignInState } from "./actions";
 
 const initialState: SignInState = { status: "idle" };
@@ -17,7 +18,7 @@ export function SignInForm() {
       </div>
       <div className="field">
         <label htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" autoComplete="current-password" required maxLength={200} />
+        <PasswordInput id="password" name="password" autoComplete="current-password" required maxLength={200} />
       </div>
 
       {failed ? (

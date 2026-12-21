@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/sign-up-schema";
+import { PasswordInput } from "../components/password-input";
 import { signUpAction, type SignUpState } from "./actions";
 
 const initialState: SignUpState = { status: "idle" };
@@ -36,7 +37,7 @@ export function SignUpForm() {
 
       <div className="field">
         <label htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} maxLength={200} aria-invalid={Boolean(errors.password)} aria-describedby="password-error" />
+        <PasswordInput id="password" name="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} maxLength={200} aria-invalid={Boolean(errors.password)} aria-describedby="password-error" />
         <p className="field__hint" id="password-error">{errors.password ?? `At least ${MIN_PASSWORD_LENGTH} characters.`}</p>
       </div>
 
