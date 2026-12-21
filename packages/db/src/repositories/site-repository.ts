@@ -59,8 +59,11 @@ export function createSiteRepository(db: Database): SiteRepository {
       });
     },
 
-    async createWithNewClient(site, clientName, limit) {
+    async createWithNewClient(site, clientName, limit, clientLimit) {
       return insertWithinLimit(site, limit, async (tx) => {
+        // Counted under the same agency lock, so two parallel adds cannot pass this limit either.
+        const [existing] = await tx.select({ total: count() }).from(clients).where(eq(clients.agencyId, site.agencyId));
+        if ((existing?.total ?? 0) >= clientLimit) throw new SiteRefused({ ok: false, reason: "client_limit_reached" });
         const [client] = await tx.insert(clients).values({ agencyId: site.agencyId, name: clientName }).returning({ id: clients.id });
         return client?.id ?? null;
       });

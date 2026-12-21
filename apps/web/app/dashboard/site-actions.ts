@@ -1,10 +1,11 @@
 "use server";
 
-import { addSite, type AddSiteResult } from "@defworker/core";
+import { FREE_PLAN_CLIENT_LIMIT, RATE_LIMITS, addSite, type AddSiteResult } from "@defworker/core";
 import { createSiteRepository } from "@defworker/db";
 import { refresh } from "next/cache";
 import { requireAccount } from "@/lib/auth/current-account";
 import { DEMO_READ_ONLY } from "@/lib/auth/demo";
+import { rateLimitMessage } from "@/lib/auth/rate-limit";
 import { getDb } from "@/lib/db";
 import { resolveHost } from "@/lib/net/resolve-host";
 import { siteFormSchema, siteIdSchema } from "@/lib/sites/schemas";
@@ -16,6 +17,7 @@ const SITE_ERRORS: Record<Exclude<AddSiteResult, { ok: true }>["reason"], string
   invalid_url: "Enter a web address like northlane.studio or https://shop.example.com",
   invalid_name: "Use a shorter name",
   limit_reached: "The free plan covers 3 sites. Remove one to add another.",
+  client_limit_reached: `The free plan covers ${FREE_PLAN_CLIENT_LIMIT} clients. Pick one of them, or delete one under Clients.`,
   client_not_found: "Choose one of your clients",
   url_taken: "This site is already on your list",
   not_public: "This address points to a private or local network, so we cannot check it",
@@ -35,6 +37,9 @@ export async function addSiteAction(previous: SiteFormState, formData: FormData)
   if (account.agency.isDemo) return { status: "error", message: DEMO_READ_ONLY };
   const parsed = siteFormSchema.safeParse(values);
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Check the form" };
+  // Every add looks the domain up in DNS, so a script must not loop it.
+  const limited = await rateLimitMessage([{ scope: "add-site-agency", value: account.agency.id, rule: RATE_LIMITS.addSitePerAgency }]);
+  if (limited) return { status: "error", message: limited };
 
   const result = await addSite({ sites: createSiteRepository(getDb()), resolve: resolveHost }, { agencyId: account.agency.id, ...parsed.data });
   if (!result.ok) return { status: "error", message: SITE_ERRORS[result.reason] };

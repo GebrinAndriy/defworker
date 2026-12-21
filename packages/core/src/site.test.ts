@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { addSite, DEFAULT_CHECK_INTERVAL_SECONDS, FREE_PLAN_SITE_LIMIT, type NewSite, type SiteRepository } from "./site";
+import { addSite, DEFAULT_CHECK_INTERVAL_SECONDS, FREE_PLAN_CLIENT_LIMIT, FREE_PLAN_SITE_LIMIT, type NewSite, type SiteRepository } from "./site";
 
 function fakeSites() {
-  const calls: { site: NewSite | Omit<NewSite, "clientId">; limit: number; clientName?: string }[] = [];
+  const calls: { site: NewSite | Omit<NewSite, "clientId">; limit: number; clientName?: string; clientLimit?: number }[] = [];
   const sites: Pick<SiteRepository, "createWithinLimit" | "createWithNewClient"> = {
     createWithinLimit: async (site, limit) => {
       calls.push({ site, limit });
       return { ok: true, site: { id: "s1", ...site } };
     },
-    createWithNewClient: async (site, clientName, limit) => {
-      calls.push({ site, limit, clientName });
+    createWithNewClient: async (site, clientName, limit, clientLimit) => {
+      calls.push({ site, limit, clientName, clientLimit });
       return { ok: true, site: { id: "s1", clientId: "c-new", ...site } };
     },
   };
@@ -42,6 +42,7 @@ describe("addSite", () => {
         site: { agencyId: "a1", name: "northlane.studio", url: "https://northlane.studio/", checkIntervalSeconds: DEFAULT_CHECK_INTERVAL_SECONDS },
         limit: FREE_PLAN_SITE_LIMIT,
         clientName: "Harbour & Co",
+        clientLimit: FREE_PLAN_CLIENT_LIMIT,
       },
     ]);
   });
