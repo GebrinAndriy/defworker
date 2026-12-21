@@ -108,7 +108,7 @@ describe("site repository", () => {
     expect(await repo.createWithinLimit(newSite("https://b.example/"), 1)).toMatchObject({ ok: true });
   });
   it("adds a site with a new client in one go", async () => {
-    const created = await createSiteRepository(db).createWithNewClient({ agencyId, name: "Shop", url: "https://shop.example/", checkIntervalSeconds: 300 }, "Maple Dental", 3);
+    const created = await createSiteRepository(db).createWithNewClient({ agencyId, name: "Shop", url: "https://shop.example/", checkIntervalSeconds: 300 }, "Maple Dental", 3, 3);
 
     const [client] = await db.select({ id: clients.id, agencyId: clients.agencyId }).from(clients).where(eq(clients.name, "Maple Dental"));
     expect(client).toEqual({ id: expect.any(String), agencyId });
@@ -120,8 +120,16 @@ describe("site repository", () => {
     await repo.createWithinLimit(newSite("https://a.example/"), 3);
     const site = { agencyId, name: "x", checkIntervalSeconds: 300 };
 
-    expect(await repo.createWithNewClient({ ...site, url: "https://a.example/" }, "Taken", 3)).toEqual({ ok: false, reason: "url_taken" });
-    expect(await repo.createWithNewClient({ ...site, url: "https://b.example/" }, "Over limit", 1)).toEqual({ ok: false, reason: "limit_reached" });
+    expect(await repo.createWithNewClient({ ...site, url: "https://a.example/" }, "Taken", 3, 3)).toEqual({ ok: false, reason: "url_taken" });
+    expect(await repo.createWithNewClient({ ...site, url: "https://b.example/" }, "Over limit", 1, 3)).toEqual({ ok: false, reason: "limit_reached" });
+    expect((await db.select({ name: clients.name }).from(clients)).map((row) => row.name)).toEqual(["Harbour & Co"]);
+  });
+
+  it("refuses a new client past the client limit, even with room for sites", async () => {
+    const repo = createSiteRepository(db);
+    const site = { agencyId, name: "x", checkIntervalSeconds: 300 };
+
+    expect(await repo.createWithNewClient({ ...site, url: "https://b.example/" }, "Second", 3, 1)).toEqual({ ok: false, reason: "client_limit_reached" });
     expect((await db.select({ name: clients.name }).from(clients)).map((row) => row.name)).toEqual(["Harbour & Co"]);
   });
 });

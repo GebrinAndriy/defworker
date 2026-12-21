@@ -101,6 +101,16 @@ link expires in seven days. The delivery code did not change: it still reads `cl
 which now only ever holds confirmed addresses. Saves are limited per agency and per address, since
 each one can send a confirmation email. Turning the email off needs no confirmation.
 
+## Clients have a limit and can be deleted
+A client is created with its first site, and deleting the site kept the client, so the site limit
+alone let an account pile up clients without end. The free plan now covers three clients as well,
+counted in the same transaction and under the same agency lock as the sites, so two parallel adds
+cannot pass it. A client can be deleted from the dashboard after a confirmation; the database
+cascade removes its sites with their history, its status page settings and its report address.
+
+Adding a site is also limited to 20 tries an hour per agency: each try resolves the domain in DNS,
+which a script could otherwise loop.
+
 ## Each app keeps its own env file
 The web app reads `apps/web/.env.local`, as Next.js expects, and the database scripts read the root
 `.env.local`. Variables are checked with Zod the first time they are needed, not at import, so

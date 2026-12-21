@@ -1,4 +1,4 @@
-import { FREE_PLAN_SITE_LIMIT, SPEED_HISTORY_WEEKS } from "@defworker/core";
+import { FREE_PLAN_CLIENT_LIMIT, FREE_PLAN_SITE_LIMIT, SPEED_HISTORY_WEEKS } from "@defworker/core";
 import { createClientRepository, createMonitoringRepository, createSiteRepository, createSpeedRepository, createTelegramChatRepository } from "@defworker/db";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,6 +10,7 @@ import { Brand } from "../components/brand";
 import { signOutAction } from "./actions";
 import { AddSiteDialog } from "./add-site-dialog";
 import { boardSites, openIncidents } from "./board";
+import { ClientList } from "./client-list";
 import { IncidentList } from "./incident-list";
 import { PasswordForm } from "./password-form";
 import { ReportLinks } from "./report-links";
@@ -82,6 +83,20 @@ export default async function DashboardPage() {
             <p>Last 30 days</p>
           </header>
           <IncidentList incidents={incidents} now={now} />
+        </section>
+
+        <section className="panel" id="clients" aria-labelledby="clients-title">
+          <header className="panel__head">
+            <h2 id="clients-title">Clients</h2>
+            {readOnly ? null : (
+              <p>
+                {clients.length} of {FREE_PLAN_CLIENT_LIMIT} on the free plan
+              </p>
+            )}
+          </header>
+          <div className="panel__body">
+            <ClientList clients={clients} sites={sites} readOnly={readOnly} />
+          </div>
         </section>
 
         <section className="panel" id="status" aria-labelledby="status-title">

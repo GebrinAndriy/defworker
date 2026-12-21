@@ -13,6 +13,7 @@ export const RATE_LIMITS = {
   passwordResetPerIp: { limit: 5, windowMs: HOUR_MS },
   passwordResetPerEmail: { limit: 3, windowMs: HOUR_MS },
   passwordChangePerUser: { limit: 8, windowMs: 15 * MINUTE_MS },
+  addSitePerAgency: { limit: 20, windowMs: HOUR_MS },
   reportEmailPerAgency: { limit: 10, windowMs: DAY_MS },
   reportEmailPerAddress: { limit: 3, windowMs: DAY_MS },
 } satisfies Record<string, RateLimitRule>;

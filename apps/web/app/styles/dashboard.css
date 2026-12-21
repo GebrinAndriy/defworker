@@ -122,6 +122,7 @@
 .modal .field__hint { min-height: 0; }
 .modal .field__hint[role="alert"] { color: var(--down-ink); }
 .modal__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.modal__text { margin-bottom: 18px; color: var(--ink-2); }
 .modal .stack-form .btn { justify-self: auto; }
 @keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
 

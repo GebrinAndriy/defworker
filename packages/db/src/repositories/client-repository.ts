@@ -22,6 +22,14 @@ export function createClientRepository(db: Database): ClientRepository {
         .orderBy(asc(clients.name));
     },
 
+    async deleteInAgency(agencyId, clientId) {
+      const deleted = await db
+        .delete(clients)
+        .where(and(eq(clients.agencyId, agencyId), eq(clients.id, clientId)))
+        .returning({ id: clients.id });
+      return deleted.length > 0;
+    },
+
     async setStatusSlug(agencyId, clientId, slug) {
       const sameAgencyClient = and(eq(clients.agencyId, agencyId), eq(clients.id, clientId));
       // The slug is skipped when another client of the agency has it; the unique constraint still guards a race.
